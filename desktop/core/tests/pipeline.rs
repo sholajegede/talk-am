@@ -44,7 +44,7 @@ async fn anthropic_replies(server: &MockServer, must_contain: &str, reply: &str)
 }
 
 fn input(write_in: WriteIn) -> DictationInput {
-    DictationInput { wav: vec![0; 100], write_in, words: vec!["Adaeze".into()], snippets: vec![], style: Style::Casual }
+    DictationInput { wav: vec![0; 100], heard: None, write_in, words: vec!["Adaeze".into()], snippets: vec![], style: Style::Casual }
 }
 
 #[tokio::test]
@@ -141,7 +141,7 @@ async fn command_translates_the_selection_with_plotweaver() {
     anthropic_replies(&server, "selected_text", r#"{"translate_from":"en","translate_to":"yo","text":"Good morning"}"#).await;
     translations(&server, "en", "yo", "Ẹ kú àárọ̀").await;
 
-    let result = command(vec![0; 100], Some("Good morning".into()), &[], &pw, &anthropic(&server)).await.unwrap();
+    let result = command(vec![0; 100], None, Some("Good morning".into()), &[], &pw, &anthropic(&server)).await.unwrap();
     assert_eq!(result.text, "Ẹ kú àárọ̀");
     assert_eq!(result.instruction, "translate am to Yorùbá");
 }
@@ -152,7 +152,7 @@ async fn command_rewrites_the_selection() {
     let pw = plotweaver(&server, "make it formal", "en", &["en"]).await;
     anthropic_replies(&server, "make it formal", r#"{"translate_from":null,"translate_to":null,"text":"Could you send it today?"}"#).await;
 
-    let result = command(vec![0; 100], Some("send am today".into()), &[], &pw, &anthropic(&server)).await.unwrap();
+    let result = command(vec![0; 100], None, Some("send am today".into()), &[], &pw, &anthropic(&server)).await.unwrap();
     assert_eq!(result.text, "Could you send it today?");
 }
 
@@ -160,6 +160,51 @@ async fn command_rewrites_the_selection() {
 async fn command_needs_a_model() {
     let server = MockServer::start().await;
     let pw = plotweaver(&server, "make it formal", "en", &["en"]).await;
-    let error = command(vec![0; 100], None, &[], &pw, &Model::None).await.unwrap_err();
+    let error = command(vec![0; 100], None, None, &[], &pw, &Model::None).await.unwrap_err();
     assert!(error.to_string().contains("needs a model"));
+}
+
+#[tokio::test]
+async fn uses_a_live_transcript_without_transcribing_again() {
+    let server = MockServer::start().await;
+    let pw = Plotweaver::with_base_url("pw-key", format!("{}/v1", server.uri())).unwrap();
+    anthropic_replies(&server, "Do not translate", "Abeg, come.").await;
+    let mut request = input(WriteIn::Spoken);
+    request.heard = Some(talkam_core::Transcript { text: "abeg come".into(), main: Some("pcm".into()), languages: vec!["pcm".into()] });
+
+    let result = dictate(request, &pw, &anthropic(&server)).await.unwrap();
+    assert_eq!(result.text, "Abeg, come.");
+}
+
+#[tokio::test]
+async fn reads_english_aloud_in_yoruba() {
+    let server = MockServer::start().await;
+    let pw = Plotweaver::with_base_url("pw-key", format!("{}/v1", server.uri())).unwrap();
+    translations(&server, "en", "yo", "Ẹ kú àárọ̀.").await;
+    Mock::given(method("POST"))
+        .and(path("/v1/speech"))
+        .and(body_string_contains("\"language\":\"yo\""))
+        .respond_with(ResponseTemplate::new(200).set_body_bytes(b"RIFFwav".to_vec()))
+        .mount(&server)
+        .await;
+
+    let mut clips = Vec::new();
+    talkam_core::read_aloud("Good morning.", talkam_core::Language::Yo, &pw, |clip| clips.push(clip)).await.unwrap();
+    assert_eq!(clips, vec![b"RIFFwav".to_vec()]);
+}
+
+#[tokio::test]
+async fn sends_whatsapp_notes_as_ogg() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/v1/transcriptions"))
+        .and(body_string_contains("filename=\"note.ogg\""))
+        .and(body_string_contains("audio/ogg"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "text": "I don reach", "detected_language": "pcm" })))
+        .mount(&server)
+        .await;
+    let pw = Plotweaver::with_base_url("pw-key", format!("{}/v1", server.uri())).unwrap();
+    let heard = pw.transcribe_file(vec![1, 2, 3], "note.opus", &[]).await.unwrap();
+    assert_eq!(heard.text, "I don reach");
+    assert_eq!(heard.languages, vec!["pcm"]);
 }

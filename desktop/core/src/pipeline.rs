@@ -1,10 +1,12 @@
 use crate::languages::label_for;
 use crate::prompts::prompts;
-use crate::{match_snippet, Error, Language, Model, Plotweaver, Result, Snippet, Style, WriteIn};
+use crate::{match_snippet, Error, Language, Model, Plotweaver, Result, Snippet, Style, Transcript, WriteIn};
 use serde::{Deserialize, Serialize};
 
 pub struct DictationInput {
     pub wav: Vec<u8>,
+    /// A transcript already made, such as by live transcription. Skips transcribing `wav`.
+    pub heard: Option<Transcript>,
     pub write_in: WriteIn,
     pub words: Vec<String>,
     pub snippets: Vec<Snippet>,
@@ -47,7 +49,10 @@ fn system(parts: &[Option<&str>], words: &[String]) -> String {
 /// For another language, Plotweaver translates: into English as a guide for the model, and
 /// from clean English into the Nigerian language asked for.
 pub async fn dictate(input: DictationInput, plotweaver: &Plotweaver, model: &Model) -> Result<Dictation> {
-    let heard = plotweaver.transcribe(input.wav, &input.words).await?;
+    let heard = match input.heard {
+        Some(heard) if !heard.text.is_empty() => heard,
+        _ => plotweaver.transcribe(input.wav, &input.words).await?,
+    };
     if heard.text.is_empty() {
         return Err(Error::NothingHeard);
     }
@@ -120,6 +125,7 @@ fn parse_reply(reply: &str) -> Option<CommandReply> {
 /// Translations into Nigerian languages go to Plotweaver.
 pub async fn command(
     wav: Vec<u8>,
+    heard: Option<Transcript>,
     selection: Option<String>,
     words: &[String],
     plotweaver: &Plotweaver,
@@ -131,7 +137,10 @@ pub async fn command(
             message: "it needs a model. Choose one in Settings.".into(),
         });
     }
-    let heard = plotweaver.transcribe(wav, words).await?;
+    let heard = match heard {
+        Some(heard) if !heard.text.is_empty() => heard,
+        _ => plotweaver.transcribe(wav, words).await?,
+    };
     if heard.text.is_empty() {
         return Err(Error::NothingHeard);
     }

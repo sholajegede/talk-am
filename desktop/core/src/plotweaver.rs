@@ -3,7 +3,7 @@ use reqwest::multipart::{Form, Part};
 use serde::Deserialize;
 use std::time::Duration;
 
-const BASE_URL: &str = "https://api.plotweaver.app/v1";
+pub(crate) const BASE_URL: &str = "https://api.plotweaver.app/v1";
 const MAX_KEYTERMS: usize = 20;
 const TRANSLATION_CHUNK: usize = 1500;
 
@@ -53,7 +53,14 @@ impl Plotweaver {
     }
 
     pub async fn transcribe(&self, wav: Vec<u8>, keyterms: &[String]) -> Result<Transcript> {
-        let audio = Part::bytes(wav).file_name("speech.wav").mime_str("audio/wav").expect("valid mime");
+        self.transcribe_file(wav, "speech.wav", keyterms).await
+    }
+
+    /// Transcribes an audio file such as a WhatsApp voice note. Plotweaver takes wav, mp3, m4a,
+    /// ogg and flac up to 25 MB; WhatsApp's .opus notes are Ogg files and go up as .ogg.
+    pub async fn transcribe_file(&self, audio: Vec<u8>, file_name: &str, keyterms: &[String]) -> Result<Transcript> {
+        let (name, mime) = audio_type(file_name);
+        let audio = Part::bytes(audio).file_name(name).mime_str(mime).expect("valid mime");
         let mut form = Form::new()
             .part("file", audio)
             .text("response_format", "json")
@@ -84,6 +91,32 @@ impl Plotweaver {
             languages.extend(main.clone());
         }
         Ok(Transcript { text: parsed.text.trim().to_owned(), main, languages })
+    }
+
+    /// Voices one piece of text as a WAV clip.
+    pub async fn speak_chunk(&self, text: &str, language: Language) -> Result<Vec<u8>> {
+        let response = self
+            .client
+            .post(format!("{}/speech", self.base_url))
+            .header("X-API-Key", &self.key)
+            .json(&serde_json::json!({ "text": text, "language": language.code(), "normalize": true }))
+            .send()
+            .await
+            .map_err(|_| Error::Network("Plotweaver".into()))?;
+        let status = response.status().as_u16();
+        let body = response.bytes().await.map_err(|_| Error::Network("Plotweaver".into()))?;
+        if !(200..300).contains(&status) {
+            return Err(Error::Plotweaver(Error::from_status(status, &String::from_utf8_lossy(&body))));
+        }
+        Ok(body.to_vec())
+    }
+
+    pub(crate) fn key(&self) -> &str {
+        &self.key
+    }
+
+    pub(crate) fn base_url(&self) -> &str {
+        &self.base_url
     }
 
     pub async fn translate(&self, text: &str, source: Language, target: Language) -> Result<String> {
@@ -119,6 +152,19 @@ impl Plotweaver {
             .ok()
             .and_then(|b| b.translated_text)
             .ok_or_else(|| Error::Plotweaver("no translation returned".into()))
+    }
+}
+
+fn audio_type(file_name: &str) -> (String, &'static str) {
+    let lower = file_name.to_lowercase();
+    let extension = lower.rsplit('.').next().unwrap_or("");
+    match extension {
+        "mp3" => (file_name.to_owned(), "audio/mpeg"),
+        "m4a" | "mp4" | "aac" => (file_name.to_owned(), "audio/mp4"),
+        "flac" => (file_name.to_owned(), "audio/flac"),
+        "ogg" | "oga" => (file_name.to_owned(), "audio/ogg"),
+        "opus" => (format!("{}.ogg", lower.trim_end_matches(".opus")), "audio/ogg"),
+        _ => ("speech.wav".to_owned(), "audio/wav"),
     }
 }
 
