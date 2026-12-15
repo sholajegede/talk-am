@@ -4,8 +4,8 @@ import { useState } from 'react';
 
 const STEPS = [
   {
-    title: 'Hold the key, in any app',
-    body: 'Option and Space on a Mac, Ctrl, Shift and Space on Windows. Tap it once instead to talk hands-free.',
+    title: 'Hold Fn, in any app',
+    body: 'Hold Fn on your Mac and talk. Tap it once instead to talk hands-free, and tap again to stop.',
   },
   {
     title: 'Talk the way you talk',
@@ -21,8 +21,7 @@ function Visual({ step }: { step: number }) {
   if (step === 0) {
     return (
       <div className="visual keys-visual" aria-hidden>
-        <span className="big-key">⌥</span>
-        <span className="big-key wide">Space</span>
+        <span className="big-key">fn</span>
         <p>Hold to talk</p>
       </div>
     );

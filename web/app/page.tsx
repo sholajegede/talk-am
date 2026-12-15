@@ -1,9 +1,14 @@
 import { DemoMount } from '@/components/demo-mount';
+import { Playback } from '@/components/landing/playback';
 import { Steps } from '@/components/landing/steps';
 import { Tour } from '@/components/landing/tour';
 
 const GITHUB = 'https://github.com/sholajegede/talk-am';
 const RELEASES = `${GITHUB}/releases/latest`;
+const MAC_DMG = `${RELEASES}/download/Talk-Am-mac.dmg`;
+/** Turn on once a release carries the Windows installer. */
+const WINDOWS_READY = false;
+const WINDOWS_EXE = `${RELEASES}/download/Talk-Am-windows-setup.exe`;
 
 const LANGUAGES = [
   { label: 'English', lang: undefined },
@@ -24,6 +29,18 @@ const FEATURES = [
     body: 'Keep your mix as you said it, or get it written fully in English, Pidgin, Yorùbá, Hausa or Igbo.',
   },
   {
+    title: 'Read aloud',
+    body: 'Select any text and hear it in a Yorùbá, Hausa, Igbo, Pidgin or English voice, translated first when it is written in another language.',
+  },
+  {
+    title: 'Voice notes',
+    body: 'Drop in a WhatsApp voice note someone sent you and read it as text, in the language you choose.',
+  },
+  {
+    title: 'Live words',
+    body: 'Your words show above the listening pill while you talk, so you know it heard you.',
+  },
+  {
     title: 'Snippets',
     body: 'Say "my account details" and the saved text is typed, exactly as you wrote it.',
   },
@@ -33,7 +50,7 @@ const FEATURES = [
   },
   {
     title: 'Hands-free',
-    body: 'Tap the shortcut once to keep talking without holding a key. Tap again to stop.',
+    body: 'Tap Fn once to keep talking without holding it. Tap again to stop.',
   },
 ];
 
@@ -49,7 +66,7 @@ const FAQ = [
     a: 'Straight from your computer to Plotweaver, which turns it into text. The text then goes to the model provider you chose. Talk Am has no server of its own in between, and your history stays on your computer.',
   },
   {
-    q: 'Which keys do I need?',
+    q: 'Which API keys do I need?',
     a: 'A Plotweaver key is the one you must have. For writing, use a key from Anthropic, OpenAI, OpenRouter, Gemini or Groq, run a model on your own computer with Ollama, or skip the model and use Plotweaver on its own.',
   },
   {
@@ -57,8 +74,12 @@ const FAQ = [
     a: 'Yes, that is the point. Plotweaver hears English, Nigerian Pidgin, Yorùbá, Hausa and Igbo and reports every language it heard in a recording, so a sentence that switches halfway through still comes out whole.',
   },
   {
-    q: 'What shortcut do I use?',
-    a: 'On a Mac, hold Option and Space to talk, or tap them once to talk hands-free. On Windows, hold Ctrl, Shift and Space. You can change both in Settings.',
+    q: 'Which key do I hold?',
+    a: 'On a Mac, hold Fn, or tap it once to talk hands-free. On Windows, hold the right Ctrl key. Option and Space, or Ctrl, Shift and Space on Windows, work too, and you can change all of them in Settings.',
+  },
+  {
+    q: 'Does it work on my Mac?',
+    a: 'Yes, on any Mac with macOS 11 or later, Apple silicon or Intel. A Windows version for Windows 10 and 11 is coming.',
   },
 ];
 
@@ -101,30 +122,36 @@ export default function Page() {
         </p>
         <h1>
           Talk{' '}
-          <span className="h-keys" aria-label="Option Space">
-            <kbd>⌥</kbd>
-            <kbd>Space</kbd>
+          <span className="h-keys" aria-label="Fn">
+            <kbd>fn</kbd>
           </span>{' '}
           the way
           <br />
           you <Wave /> talk.
         </h1>
         <p className="hero-sub">
-          Voice typing for Mac and Windows that understands English, Pidgin, <span lang="yo">Yorùbá</span>, Hausa and
+          Hold one key and talk. Voice typing for Mac that understands English, Pidgin, <span lang="yo">Yorùbá</span>, Hausa and
           Igbo in the same sentence.
         </p>
         <div className="hero-cta">
-          <a className="button" href={RELEASES}>
+          <a className="button" href={MAC_DMG}>
             Download for Mac
           </a>
-          <a className="button light" href={RELEASES}>
-            Download for Windows
-          </a>
+          {WINDOWS_READY ? (
+            <a className="button light" href={WINDOWS_EXE}>
+              Download for Windows
+            </a>
+          ) : (
+            <a className="button light" href={GITHUB}>
+              View the code
+            </a>
+          )}
         </div>
         <p className="hero-note">Free and open source. No account. You bring your own keys.</p>
       </section>
 
-      <section className="stage" aria-label="Try Talk Am">
+      <section className="stage" aria-label="See and try Talk Am">
+        <Playback />
         <DemoMount />
       </section>
 
@@ -190,18 +217,28 @@ export default function Page() {
       <section className="block" id="download">
         <h2>Get Talk Am.</h2>
         <div className="download-grid">
-          <a className="platform" href={RELEASES}>
+          <a className="platform" href={MAC_DMG}>
             <span className="platform-name">macOS</span>
             <span className="platform-detail">Apple silicon and Intel, macOS 11 or later</span>
+            <span className="platform-get">Download .dmg</span>
           </a>
-          <a className="platform" href={RELEASES}>
-            <span className="platform-name">Windows</span>
-            <span className="platform-detail">Windows 10 and 11, 64-bit</span>
-          </a>
+          {WINDOWS_READY ? (
+            <a className="platform" href={WINDOWS_EXE}>
+              <span className="platform-name">Windows</span>
+              <span className="platform-detail">Windows 10 and 11, 64-bit</span>
+              <span className="platform-get">Download installer</span>
+            </a>
+          ) : (
+            <div className="platform soon">
+              <span className="platform-name">Windows</span>
+              <span className="platform-detail">Windows 10 and 11, 64-bit</span>
+              <span className="platform-get">Coming soon</span>
+            </div>
+          )}
         </div>
         <p className="first-open">
-          The first time you open it: on a Mac, right-click Talk Am in Applications and choose Open. On Windows, if
-          SmartScreen appears, choose More info, then Run anyway.
+          Talk Am isn&apos;t signed by Apple yet, so the first time you open it, macOS stops it. Open System Settings,
+          go to Privacy &amp; Security, and click Open Anyway next to Talk Am. You only do this once.
         </p>
       </section>
 

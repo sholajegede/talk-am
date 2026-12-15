@@ -6,6 +6,11 @@ import { useState } from 'react';
 const SCREENS = [
   { id: 'home', label: 'Home', caption: 'The words you have dictated, the time you have saved and the languages you mix.' },
   { id: 'history', label: 'History', caption: 'Every dictation and command, searchable, kept only on your computer.' },
+  {
+    id: 'notes',
+    label: 'Voice notes',
+    caption: 'Drop in a WhatsApp voice note and read it as text. Press Listen to hear it in another language.',
+  },
   { id: 'styles', label: 'Styles', caption: 'Casual in chats, polished in email, exact in code editors. Pick your own per app.' },
   { id: 'settings', label: 'Settings', caption: 'Your Plotweaver key and the model you write with, stored in your keychain.' },
 ];

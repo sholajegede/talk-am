@@ -188,7 +188,7 @@ p {
   background: var(--white);
   border: 1px solid var(--line);
   border-bottom: 0.07em solid #b9c5c0;
-  font: 600 0.42em/1 var(--body);
+  font: 600 0.48em/1 var(--body);
   letter-spacing: 0;
 }
 
@@ -259,7 +259,9 @@ p {
 
 .stage {
   display: grid;
-  place-items: center;
+  gap: 20px;
+  align-items: center;
+  justify-items: center;
   padding: 28px 14px;
   border-radius: 32px;
   background: var(--ink);
@@ -269,6 +271,203 @@ p {
 
 .stage .demo {
   width: min(560px, 100%);
+}
+
+@media (min-width: 1000px) {
+  .stage {
+    grid-template-columns: 1.15fr 1fr;
+    gap: 40px;
+    padding: 48px;
+  }
+}
+
+/* Examples playing in the stage */
+
+.playback {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  max-width: 620px;
+  padding: 8px 6px;
+  color: var(--paper);
+}
+
+.pb-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pb-examples button {
+  padding: 6px 14px;
+  border: 1px solid #ffffff2e;
+  border-radius: 999px;
+  background: transparent;
+  color: #c9d3cf;
+  font-size: 14px;
+}
+
+.pb-examples button[aria-selected='true'] {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+
+.pb-label {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #8fa29f;
+}
+
+.pb-speech {
+  min-height: 3.2em;
+  margin: 0;
+  font: 400 clamp(22px, 2.6vw, 30px) / 1.45 var(--local);
+}
+
+.pb-speech .w {
+  opacity: 0;
+  transition:
+    opacity 180ms ease,
+    color 300ms ease;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
+  text-decoration-color: transparent;
+}
+
+.pb-speech .w.in {
+  opacity: 1;
+}
+
+.pb-speech .w.pcm {
+  text-decoration-color: var(--pcm);
+}
+
+.pb-speech .w.yo {
+  text-decoration-color: #4fc27f;
+}
+
+.pb-speech .w.ha {
+  text-decoration-color: #6aa7ff;
+}
+
+.pb-speech .w.ig {
+  text-decoration-color: #ffc24d;
+}
+
+.pb-speech .w.drop {
+  color: #5f7472;
+  text-decoration: line-through;
+  text-decoration-color: #5f7472;
+  text-decoration-thickness: 2px;
+}
+
+.pb-heard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: #8fa29f;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.pb-heard.in,
+.pb-typed.in {
+  opacity: 1;
+  transform: none;
+}
+
+.chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.chip.pcm {
+  background: var(--pcm);
+}
+
+.chip.yo {
+  background: #4fc27f;
+}
+
+.chip.ha {
+  background: #6aa7ff;
+}
+
+.chip.ig {
+  background: #ffc24d;
+}
+
+.pb-typed {
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 260ms ease,
+    transform 260ms ease;
+}
+
+.pb-typed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pb-typed .pb-label {
+  margin: 0;
+  color: var(--grey);
+}
+
+.pb-out {
+  display: flex;
+  gap: 4px;
+}
+
+.pb-out button {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 13px;
+}
+
+.pb-out button[aria-checked='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.pb-text {
+  margin: 12px 0 0;
+  font: 500 clamp(19px, 2vw, 22px) / 1.45 var(--local);
+}
+
+.pb-note {
+  margin: 0;
+  font-size: 13px;
+  color: #8fa29f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-speech .w,
+  .pb-heard,
+  .pb-typed {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* Languages, where other sites put customer logos */
@@ -666,6 +865,31 @@ p {
 }
 
 .platform-detail {
+  color: var(--grey);
+}
+
+.platform-get {
+  justify-self: start;
+  margin-top: 14px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.platform.soon {
+  background: transparent;
+  border-style: dashed;
+}
+
+.platform.soon:hover {
+  border-color: var(--line);
+}
+
+.platform.soon .platform-get {
+  background: var(--rail);
   color: var(--grey);
 }
 
