@@ -1,6 +1,6 @@
 # Talk Am
 
-Voice typing for Mac and Windows that understands the way Nigerians actually talk. Hold a shortcut in any app, say "abeg send the invoice before four, ẹ jọ̀ọ́ tell Mama say I go call am tonight", let go, and clean text appears where your cursor is.
+Voice typing for Mac and Windows that understands the way Nigerians actually talk. Hold one key in any app, say "abeg send the invoice before four, ẹ jọ̀ọ́ tell Mama say I go call am tonight", let go, and clean text appears where your cursor is.
 
 ![How Talk Am works](docs/architecture.png)
 
@@ -10,11 +10,11 @@ It is free and open source. You bring your own keys, so there is no account, no 
 
 ## What it does
 
-- **Hold to talk, in any app.** Hold <kbd>⌥ Option</kbd> <kbd>Space</kbd> on a Mac or <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Space</kbd> on Windows. Tap the shortcut once instead to talk hands-free, and tap again to stop.
+- **Hold one key to talk, in any app.** Hold <kbd>Fn</kbd> on a Mac or the right <kbd>Ctrl</kbd> on Windows. Tap it once instead to talk hands-free, and tap again to stop. Pressed with another key, it is left alone, so your key combinations still work. <kbd>Option</kbd> <kbd>Space</kbd> (<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Space</kbd> on Windows) works too.
 - **Write it in any of five languages.** Keep your mix as you spoke it, or get the message fully in English, Pidgin, Yorùbá, Hausa or Igbo. Plotweaver does the translation.
-- **Command mode.** Select text, hold <kbd>⌥ Option</kbd> <kbd>Shift</kbd> <kbd>Space</kbd> and say what to do: "make am formal", "shorten this", "translate to Hausa". With nothing selected, it writes what you ask for.
+- **Command mode.** Select text, hold <kbd>Option</kbd> <kbd>Shift</kbd> <kbd>Space</kbd> and say what to do: "make am formal", "shorten this", "translate to Hausa". With nothing selected, it writes what you ask for.
 - **Styles per app.** Casual in WhatsApp and Slack, complete sentences in Mail and Notion, exact words in VS Code and the terminal. Choose your own style for any app.
-- **Read aloud.** Select any text and press <kbd>⌥ Option</kbd> <kbd>Shift</kbd> <kbd>R</kbd> (<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd> on Windows) to hear it in English, Pidgin, Yorùbá, Hausa or Igbo. Plotweaver translates it first when it is written in another language, then reads it in a native voice.
+- **Read aloud.** Select any text and press <kbd>Option</kbd> <kbd>Shift</kbd> <kbd>R</kbd> (<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd> on Windows) to hear it in English, Pidgin, Yorùbá, Hausa or Igbo. Plotweaver translates it first when it is written in another language, then reads it in a native voice.
 - **Voice notes.** Drop in a voice note someone sent you, WhatsApp's `.opus` files included, and get it as text in the language you choose.
 - **Live words.** Your words appear above the listening pill while you talk, from Plotweaver's streaming transcription. If the stream drops, the recording is transcribed in one go instead.
 - **Dictionary and snippets.** Names and brands you say often are passed to Plotweaver and spelled your way. Say a snippet's trigger on its own and its saved text is typed, with no model involved.
@@ -33,11 +33,11 @@ Keys go into the system keychain and are only read by the app's Rust side when i
 
 ## Install
 
-Download the latest release from the [releases page](https://github.com/sholajegede/talk-am/releases/latest): the `.dmg` for your Mac (`aarch64` for Apple silicon, `x64` for Intel) or the `.exe` installer for Windows.
+Download [`Talk-Am-mac.dmg`](https://github.com/sholajegede/talk-am/releases/latest/download/Talk-Am-mac.dmg), which runs on Apple silicon and Intel Macs with macOS 11 or later. A Windows installer is coming.
 
-The builds are not signed yet. The first time you open Talk Am on a Mac, right-click it in Applications and choose **Open**. On Windows, if SmartScreen appears, choose **More info**, then **Run anyway**.
+The app is not signed by Apple yet, so macOS stops it the first time you open it. Open **System Settings**, go to **Privacy & Security**, and click **Open Anyway** next to Talk Am. You only do this once.
 
-On a Mac, Talk Am asks for two permissions: the **microphone**, and **Accessibility**, which lets it type into other apps and read the text you select for command mode.
+On a Mac, Talk Am asks for two permissions: the **microphone**, and **Accessibility**, which lets it type into other apps, read the text you select for command mode and notice when you hold Fn. If pressing Fn opens the emoji picker, set **Press 🌐 key to** to **Do Nothing** in Keyboard settings; Talk Am shows a link to it.
 
 ### In Chrome
 
