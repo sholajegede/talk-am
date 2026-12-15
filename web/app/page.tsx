@@ -5,11 +5,10 @@ import { Steps } from '@/components/landing/steps';
 import { Tour } from '@/components/landing/tour';
 
 const GITHUB = 'https://github.com/sholajegede/talk-am';
-const RELEASES = `${GITHUB}/releases/latest`;
-const MAC_DMG = `${RELEASES}/download/Talk-Am-mac.dmg`;
+const MAC_DMG = '/download/mac';
 /** Turn on once a release carries the Windows installer. */
 const WINDOWS_READY = false;
-const WINDOWS_EXE = `${RELEASES}/download/Talk-Am-windows-setup.exe`;
+const WINDOWS_EXE = '/download/windows';
 
 const LANGUAGES = [
   { label: 'English', lang: undefined },
@@ -118,7 +117,7 @@ export default function Page() {
         </div>
       </header>
 
-      <section className="hero">
+      <section className="hero" data-section="hero">
         <p className="badge">
           <span>New</span> Speech AI by Plotweaver
         </p>
@@ -152,7 +151,7 @@ export default function Page() {
         <p className="hero-note">Free and open source. No account. You bring your own keys.</p>
       </section>
 
-      <section className="stage" aria-label="See and try Talk Am">
+      <section className="stage" aria-label="See and try Talk Am" data-section="demo">
         <Playback />
         <DemoMount />
       </section>

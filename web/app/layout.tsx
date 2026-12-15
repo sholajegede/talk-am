@@ -6,12 +6,13 @@ import '@fontsource/outfit/400.css';
 import '@fontsource/outfit/500.css';
 import '@fontsource/outfit/600.css';
 import './globals.css';
+import { Tracker } from '@/components/tracker';
 
 const DESCRIPTION =
   'Speak in your language and get it written properly. Free voice typing for messages, journals, stories and lesson notes in English, Pidgin, Yorùbá, Hausa and Igbo, even mixed in one sentence.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://talk-am-ten.vercel.app'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://talk-am.sholajegede.com'),
   title: 'Talk Am: voice typing that understands Pidgin, Yorùbá, Hausa and Igbo',
   description: DESCRIPTION,
   openGraph: {
@@ -36,7 +37,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Tracker />
+      </body>
     </html>
   );
 }

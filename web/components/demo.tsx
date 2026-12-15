@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckIcon, CopyIcon, MicIcon } from '@/components/icons';
 import { Waveform } from '@/components/waveform';
+import { track } from '@/lib/client/analytics';
 import { DictateError, sendDictation, type Dictation } from '@/lib/client/api';
 import { MAX_SECONDS, Recorder } from '@/lib/client/recorder';
 import { loadWriteIn, saveWriteIn } from '@/lib/client/settings';
@@ -79,6 +80,7 @@ export function Demo() {
     try {
       const dictation = await sendDictation(wav, writeInRef.current);
       setResult(dictation);
+      track({ type: 'demo', label: dictation.languages.map(languageLabel).join(' + ') || 'Not reported' });
       void copy(dictation.text);
     } catch (e) {
       setError(e instanceof DictateError ? e.message : 'The demo is offline. Check your connection and try again.');
