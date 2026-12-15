@@ -8,10 +8,12 @@ import { Onboarding } from './pages/onboarding';
 import { SettingsPage } from './pages/settings';
 import { Snippets } from './pages/snippets';
 import { Styles } from './pages/styles';
+import { VoiceNotes } from './pages/voice-notes';
 
 const PAGES = [
   { id: 'home', label: 'Home' },
   { id: 'history', label: 'History' },
+  { id: 'notes', label: 'Voice notes' },
   { id: 'dictionary', label: 'Dictionary' },
   { id: 'snippets', label: 'Snippets' },
   { id: 'styles', label: 'Styles' },
@@ -45,12 +47,15 @@ export function App() {
           <Keycaps shortcut={view.settings.dictateShortcut} platform={view.platform} />
           <p>Command</p>
           <Keycaps shortcut={view.settings.commandShortcut} platform={view.platform} />
+          <p>Read aloud</p>
+          <Keycaps shortcut={view.settings.readShortcut} platform={view.platform} />
         </div>
       </aside>
       <main className="page">
         <div className="drag" data-tauri-drag-region />
         {page === 'home' && <Home go={setPage} />}
         {page === 'history' && <History />}
+        {page === 'notes' && <VoiceNotes />}
         {page === 'dictionary' && <Dictionary />}
         {page === 'snippets' && <Snippets />}
         {page === 'styles' && <Styles />}

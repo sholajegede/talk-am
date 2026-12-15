@@ -56,7 +56,8 @@ export function Home({ go }: { go: (page: PageId) => void }) {
       </h1>
       <p className="hero-sub">
         Let go and the words appear where your cursor is. Tap it once to talk hands-free, tap again to stop. Select
-        text and hold <Keycaps shortcut={settings.commandShortcut} platform={platform} /> to say what to do with it.
+        text and hold <Keycaps shortcut={settings.commandShortcut} platform={platform} /> to say what to do with it, or
+        press <Keycaps shortcut={settings.readShortcut} platform={platform} /> to hear it read aloud.
       </p>
 
       {view.shortcutError && (

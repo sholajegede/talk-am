@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart';
 import { openUrl } from '@tauri-apps/plugin-opener';
-import { api, errorText, WRITE_IN } from '../api';
+import { api, errorText, LANGUAGES, WRITE_IN } from '../api';
 import { KeyField } from '../components/key-field';
 import { ModelSettings } from '../components/model-settings';
 import { ShortcutField } from '../components/shortcut-field';
@@ -20,7 +20,7 @@ export function SettingsPage() {
       .catch(() => undefined);
   }, []);
 
-  const shortcut = (field: 'dictateShortcut' | 'commandShortcut') => async (value: string) => {
+  const shortcut = (field: 'dictateShortcut' | 'commandShortcut' | 'readShortcut') => async (value: string) => {
     setShortcutError(null);
     try {
       await save({ [field]: value });
@@ -69,6 +69,27 @@ export function SettingsPage() {
       </section>
 
       <section className="group">
+        <h2>Read aloud in</h2>
+        <div className="segmented" role="radiogroup" aria-label="Read aloud in">
+          {LANGUAGES.map((option) => (
+            <button
+              key={option.code}
+              role="radio"
+              aria-checked={settings.readIn === option.code}
+              lang={option.code === 'en' ? undefined : option.code}
+              onClick={() => void save({ readIn: option.code })}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <p className="row-detail">
+          Plotweaver translates the selected text into this language first when it is written in another one, then reads
+          it in a native voice.
+        </p>
+      </section>
+
+      <section className="group">
         <h2>Shortcuts</h2>
         <Row title="Talk" detail="Hold to talk, or tap once for hands-free.">
           <ShortcutField value={settings.dictateShortcut} platform={platform} onChange={shortcut('dictateShortcut')} />
@@ -76,11 +97,17 @@ export function SettingsPage() {
         <Row title="Command" detail="Select text, hold and say what to do with it.">
           <ShortcutField value={settings.commandShortcut} platform={platform} onChange={shortcut('commandShortcut')} />
         </Row>
+        <Row title="Read aloud" detail="Select text and press it once to hear it. Press again to stop.">
+          <ShortcutField value={settings.readShortcut} platform={platform} onChange={shortcut('readShortcut')} />
+        </Row>
         {shortcutError && <p className="field-error">{shortcutError}</p>}
       </section>
 
       <section className="group">
         <h2>General</h2>
+        <Row title="Live words" detail="Show your words above the pill while you talk.">
+          <Toggle checked={settings.liveWords} onChange={(value) => void save({ liveWords: value })} label="Live words" />
+        </Row>
         <Row title="Sounds" detail="A soft click when listening starts and stops.">
           <Toggle checked={settings.sounds} onChange={(value) => void save({ sounds: value })} label="Sounds" />
         </Row>

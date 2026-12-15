@@ -16,41 +16,59 @@ enum Message {
 pub struct Recorder {
     tx: mpsc::Sender<Message>,
     level: Arc<AtomicU32>,
+    samples: Arc<Mutex<Vec<f32>>>,
+    rate: Arc<AtomicU32>,
 }
 
 impl Recorder {
     pub fn new() -> Self {
         let (tx, rx) = mpsc::channel::<Message>();
         let level = Arc::new(AtomicU32::new(0));
-        let shared_level = level.clone();
+        let samples = Arc::new(Mutex::new(Vec::<f32>::new()));
+        let rate = Arc::new(AtomicU32::new(16_000));
+        let (thread_level, thread_samples, thread_rate) = (level.clone(), samples.clone(), rate.clone());
         std::thread::Builder::new()
             .name("talk-am-audio".into())
             .spawn(move || {
-                let samples = Arc::new(Mutex::new(Vec::<f32>::new()));
                 let mut stream: Option<cpal::Stream> = None;
-                let mut rate = 16_000;
                 for message in rx {
                     match message {
                         Message::Start(reply) => {
                             drop(stream.take());
-                            samples.lock().unwrap().clear();
-                            let result = open(samples.clone(), shared_level.clone()).map(|(s, r)| {
-                                rate = r;
+                            thread_samples.lock().unwrap().clear();
+                            let result = open(thread_samples.clone(), thread_level.clone()).map(|(s, r)| {
+                                thread_rate.store(r, Ordering::Relaxed);
                                 stream = Some(s);
                             });
                             let _ = reply.send(result);
                         }
                         Message::Stop(reply) => {
                             drop(stream.take());
-                            shared_level.store(0, Ordering::Relaxed);
-                            let recorded = std::mem::take(&mut *samples.lock().unwrap());
-                            let _ = reply.send(resample_to_16k(&recorded, rate));
+                            thread_level.store(0, Ordering::Relaxed);
+                            let recorded = std::mem::take(&mut *thread_samples.lock().unwrap());
+                            let _ = reply.send(resample_to_16k(&recorded, thread_rate.load(Ordering::Relaxed)));
                         }
                     }
                 }
             })
             .expect("audio thread starts");
-        Self { tx, level }
+        Self { tx, level, samples, rate }
+    }
+
+    /// The audio recorded since `from`, as 16 kHz 16-bit mono PCM for live transcription.
+    /// Moves `from` past what it returns.
+    pub fn drain_pcm(&self, from: &mut usize) -> Vec<u8> {
+        let rate = self.rate.load(Ordering::Relaxed);
+        let samples = self.samples.lock().unwrap();
+        if *from >= samples.len() {
+            return Vec::new();
+        }
+        let fresh = resample_to_16k(&samples[*from..], rate);
+        *from = samples.len();
+        fresh
+            .iter()
+            .flat_map(|s| ((s.clamp(-1.0, 1.0) * i16::MAX as f32) as i16).to_le_bytes())
+            .collect()
     }
 
     pub fn start(&self) -> Result<(), String> {

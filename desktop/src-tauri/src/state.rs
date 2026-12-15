@@ -1,21 +1,32 @@
 use crate::audio::Recorder;
 use crate::history::History;
+use crate::player::Player;
 use crate::settings::{self, Settings};
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::Instant;
+use talkam_core::Transcript;
+use tokio::sync::mpsc;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Mode {
     Dictate,
     Command,
+    Read,
 }
 
 pub enum Session {
     Idle,
     Recording { mode: Mode, started: Instant, hands_free: bool, app: Option<String>, id: u64 },
     Working,
+    Reading { id: u64 },
+}
+
+/// A live transcription running while the person talks. Dropping `audio` ends it.
+pub struct Live {
+    pub audio: mpsc::Sender<Vec<u8>>,
+    pub task: tauri::async_runtime::JoinHandle<talkam_core::Result<Transcript>>,
 }
 
 pub struct AppState {
@@ -23,6 +34,8 @@ pub struct AppState {
     pub history: Mutex<History>,
     pub session: Mutex<Session>,
     pub recorder: Recorder,
+    pub player: Player,
+    pub live: Mutex<Option<Live>>,
     pub next_session: Mutex<u64>,
     /// Set when the shortcut could not be registered, usually because another app owns it.
     pub shortcut_error: Mutex<Option<String>>,
@@ -39,11 +52,19 @@ impl AppState {
             history: Mutex::new(settings::load(&history_path)),
             session: Mutex::new(Session::Idle),
             recorder: Recorder::new(),
+            player: Player::new(),
+            live: Mutex::new(None),
             next_session: Mutex::new(0),
             shortcut_error: Mutex::new(None),
             settings_path,
             history_path,
         }
+    }
+
+    pub fn next_id(&self) -> u64 {
+        let mut next = self.next_session.lock().unwrap();
+        *next += 1;
+        *next
     }
 
     pub fn settings(&self) -> Settings {

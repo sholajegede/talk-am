@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 
-export type WriteIn = 'spoken' | 'en' | 'pcm' | 'yo' | 'ha' | 'ig';
+export type Language = 'en' | 'pcm' | 'yo' | 'ha' | 'ig';
+export type WriteIn = 'spoken' | Language;
 export type Style = 'casual' | 'polished' | 'technical' | 'plain';
 
 export interface Snippet {
@@ -25,6 +26,9 @@ export interface Settings {
   stylesByApp: boolean;
   dictateShortcut: string;
   commandShortcut: string;
+  readShortcut: string;
+  readIn: Language;
+  liveWords: boolean;
   sounds: boolean;
 }
 
@@ -51,7 +55,7 @@ export interface View {
 export interface Entry {
   id: number;
   at: number;
-  kind: 'dictation' | 'command' | 'snippet';
+  kind: 'dictation' | 'command' | 'snippet' | 'voicenote';
   text: string;
   heard: string;
   languages: string[];
@@ -70,8 +74,8 @@ export interface Stats {
 }
 
 export interface Status {
-  state: 'idle' | 'listening' | 'writing' | 'error';
-  mode: 'dictate' | 'command';
+  state: 'idle' | 'listening' | 'writing' | 'reading' | 'error';
+  mode: 'dictate' | 'command' | 'read';
   handsFree: boolean;
   message: string | null;
 }
@@ -87,7 +91,18 @@ export const api = {
   clearHistory: () => invoke<void>('clear_history'),
   copy: (text: string) => invoke<void>('copy_text', { text }),
   askPermission: (which: 'typing' | 'microphone') => invoke<void>('ask_permission', { which }),
+  transcribeNote: (path: string) => invoke<Entry>('transcribe_note', { path }),
+  readText: (text: string) => invoke<void>('read_text', { text }),
+  stopReading: () => invoke<void>('stop_reading'),
 };
+
+export const LANGUAGES: { code: Language; label: string }[] = [
+  { code: 'en', label: 'English' },
+  { code: 'pcm', label: 'Pidgin' },
+  { code: 'yo', label: 'Yorùbá' },
+  { code: 'ha', label: 'Hausa' },
+  { code: 'ig', label: 'Igbo' },
+];
 
 export const LANGUAGE_LABELS: Record<string, string> = {
   en: 'English',

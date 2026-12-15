@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::path::Path;
-use talkam_core::{AppStyle, Snippet, WriteIn};
+use talkam_core::{AppStyle, Language, Snippet, WriteIn};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -16,15 +16,20 @@ pub struct Settings {
     pub styles_by_app: bool,
     pub dictate_shortcut: String,
     pub command_shortcut: String,
+    pub read_shortcut: String,
+    /// The language selected text is read aloud in.
+    pub read_in: Language,
+    /// Shows words in the overlay while you talk.
+    pub live_words: bool,
     pub sounds: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        let (dictate, command) = if cfg!(target_os = "macos") {
-            ("Alt+Space", "Alt+Shift+Space")
+        let (dictate, command, read) = if cfg!(target_os = "macos") {
+            ("Alt+Space", "Alt+Shift+Space", "Alt+Shift+R")
         } else {
-            ("Ctrl+Shift+Space", "Ctrl+Alt+Space")
+            ("Ctrl+Shift+Space", "Ctrl+Alt+Space", "Ctrl+Alt+R")
         };
         Self {
             onboarded: false,
@@ -38,6 +43,9 @@ impl Default for Settings {
             styles_by_app: true,
             dictate_shortcut: dictate.into(),
             command_shortcut: command.into(),
+            read_shortcut: read.into(),
+            read_in: Language::Yo,
+            live_words: true,
             sounds: true,
         }
     }

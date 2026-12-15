@@ -2,6 +2,7 @@ mod audio;
 mod commands;
 mod flow;
 mod history;
+mod player;
 mod secrets;
 mod settings;
 mod shortcuts;
@@ -20,6 +21,7 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             secrets::init(dir.clone());
@@ -27,6 +29,10 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
+            // The overlay is see-through around the pill; clicks pass to the app underneath.
+            if let Some(overlay) = app.get_webview_window("overlay") {
+                let _ = overlay.set_ignore_cursor_events(true);
+            }
             tray::create(app.handle())?;
             let shortcut_failed = shortcuts::register(app.handle()).is_err();
             if shortcut_failed || !app.state::<AppState>().settings().onboarded {
@@ -55,6 +61,9 @@ pub fn run() {
             commands::ask_permission,
             commands::hide_window,
             commands::overlay_ready,
+            commands::transcribe_note,
+            commands::read_text,
+            commands::stop_reading,
         ])
         .run(tauri::generate_context!())
         .expect("Talk Am failed to start");

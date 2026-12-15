@@ -15,7 +15,12 @@ fn try_register(app: &AppHandle, state: &AppState) -> Result<(), String> {
     let settings = state.settings();
     let shortcuts = app.global_shortcut();
     let _ = shortcuts.unregister_all();
-    for (keys, mode) in [(settings.dictate_shortcut, Mode::Dictate), (settings.command_shortcut, Mode::Command)] {
+    let all = [
+        (settings.dictate_shortcut, Mode::Dictate),
+        (settings.command_shortcut, Mode::Command),
+        (settings.read_shortcut, Mode::Read),
+    ];
+    for (keys, mode) in all {
         shortcuts
             .on_shortcut(keys.as_str(), move |app, _, event| match event.state() {
                 ShortcutState::Pressed => flow::pressed(app, mode),

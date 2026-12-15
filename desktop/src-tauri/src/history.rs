@@ -12,6 +12,8 @@ pub enum Kind {
     Dictation,
     Command,
     Snippet,
+    #[serde(rename = "voicenote")]
+    VoiceNote,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -66,9 +68,12 @@ pub fn count_words(text: &str) -> usize {
 impl History {
     pub fn add(&mut self, mut entry: Entry) -> Entry {
         entry.id = self.entries.first().map_or(1, |e| e.id + 1);
-        self.totals.words += entry.words as u64;
-        self.totals.dictations += 1;
-        self.totals.seconds += entry.seconds;
+        // Voice notes are other people's words, so they don't count as words you dictated.
+        if entry.kind != Kind::VoiceNote {
+            self.totals.words += entry.words as u64;
+            self.totals.dictations += 1;
+            self.totals.seconds += entry.seconds;
+        }
         self.entries.insert(0, entry.clone());
         self.entries.truncate(MAX_ENTRIES);
         entry
@@ -102,7 +107,7 @@ impl History {
         let today = now / DAY_MS;
         let mut days = vec![0u64; 14];
         let mut languages: Vec<(String, u64)> = Vec::new();
-        for entry in &self.entries {
+        for entry in self.entries.iter().filter(|e| e.kind != Kind::VoiceNote) {
             let age = today.saturating_sub(entry.at / DAY_MS);
             if age < 14 {
                 days[13 - age as usize] += entry.words as u64;
@@ -169,6 +174,16 @@ mod tests {
         history.clear();
         assert!(history.search("").is_empty());
         assert_eq!(history.stats(0).words, 2);
+    }
+
+    #[test]
+    fn leaves_voice_notes_out_of_your_stats() {
+        let mut history = History::default();
+        let mut note = entry(0, "someone else talking here", 20.0);
+        note.kind = Kind::VoiceNote;
+        history.add(note);
+        assert_eq!(history.stats(0).words, 0);
+        assert_eq!(history.search("").len(), 1);
     }
 
     #[test]

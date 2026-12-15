@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { api, langOf, languageList, type Entry } from '../api';
+import { toggleReading, useReading } from '../reading';
 
-const KIND: Record<Entry['kind'], string | null> = { dictation: null, command: 'Command', snippet: 'Snippet' };
+const KIND: Record<Entry['kind'], string | null> = {
+  dictation: null,
+  command: 'Command',
+  snippet: 'Snippet',
+  voicenote: 'Voice note',
+};
 
 function time(at: number): string {
   return new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -10,12 +16,14 @@ function time(at: number): string {
 export function EntryCard({ entry, onDelete }: { entry: Entry; onDelete?: (id: number) => void }) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
+  const { playing } = useReading();
+  const readId = `entry-${entry.id}`;
   const heard = languageList(entry.languages);
   return (
     <article className="entry">
       <div className="entry-meta">
         <span>{time(entry.at)}</span>
-        {entry.app && <span>in {entry.app}</span>}
+        {entry.app && <span>{entry.kind === 'voicenote' ? entry.app : `in ${entry.app}`}</span>}
         {KIND[entry.kind] && <span className="tag">{KIND[entry.kind]}</span>}
       </div>
       <p className="entry-text" lang={langOf(entry.languages)}>
@@ -27,6 +35,9 @@ export function EntryCard({ entry, onDelete }: { entry: Entry; onDelete?: (id: n
           {heard ? ` · ${heard}` : ''}
         </button>
         <span className="entry-actions">
+          <button className="text-button" onClick={() => void toggleReading(readId, entry.text)}>
+            {playing === readId ? 'Stop' : 'Listen'}
+          </button>
           <button
             className="text-button"
             onClick={() => {

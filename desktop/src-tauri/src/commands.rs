@@ -1,10 +1,10 @@
-use crate::history::{now_ms, Entry, Stats};
+use crate::history::{count_words, now_ms, Entry, Kind, Stats};
 use crate::secrets;
 use crate::settings::Settings;
 use crate::state::AppState;
 use crate::{shortcuts, system, tray};
 use serde::Serialize;
-use talkam_core::{list_models, Provider, PROVIDERS};
+use talkam_core::{dictate, list_models, DictationInput, Model, Plotweaver, Provider, Style, PROVIDERS};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 #[derive(Serialize)]
@@ -43,7 +43,10 @@ pub fn get_view(app: AppHandle, state: State<AppState>) -> View {
 pub fn save_settings(app: AppHandle, state: State<AppState>, settings: Settings) -> Result<View, String> {
     let previous = state.settings();
     state.save_settings(settings.clone())?;
-    if previous.dictate_shortcut != settings.dictate_shortcut || previous.command_shortcut != settings.command_shortcut {
+    if previous.dictate_shortcut != settings.dictate_shortcut
+        || previous.command_shortcut != settings.command_shortcut
+        || previous.read_shortcut != settings.read_shortcut
+    {
         if let Err(message) = shortcuts::register(&app) {
             state.save_settings(previous)?;
             let _ = shortcuts::register(&app);
@@ -124,4 +127,65 @@ pub fn hide_window(app: AppHandle) {
 #[tauri::command]
 pub fn overlay_ready(app: AppHandle) -> bool {
     app.get_webview_window("overlay").is_some()
+}
+
+/// Plotweaver takes files up to 25 MB.
+const MAX_NOTE_BYTES: u64 = 25 * 1024 * 1024;
+
+/// Turns a voice note, such as one saved from WhatsApp, into text in the chosen language.
+#[tauri::command]
+pub async fn transcribe_note(app: AppHandle, path: String) -> Result<Entry, String> {
+    let file = std::path::PathBuf::from(&path);
+    let name = file.file_name().and_then(|n| n.to_str()).unwrap_or("note.ogg").to_owned();
+    let size = std::fs::metadata(&file).map_err(|_| "Could not open that file.".to_string())?.len();
+    if size > MAX_NOTE_BYTES {
+        return Err("That file is over 25 MB. Try a shorter voice note.".into());
+    }
+    let audio = tauri::async_runtime::spawn_blocking(move || std::fs::read(file))
+        .await
+        .map_err(|_| "Could not open that file.".to_string())?
+        .map_err(|_| "Could not open that file.".to_string())?;
+
+    let settings = app.state::<AppState>().settings();
+    let plotweaver = Plotweaver::new(secrets::get(secrets::PLOTWEAVER).unwrap_or_default()).map_err(|e| e.to_string())?;
+    let key = secrets::get(&secrets::model_key_name(&settings.provider)).unwrap_or_default();
+    let model = Model::from_settings(&settings.provider, &key, &settings.model, &settings.base_url);
+
+    let heard = plotweaver.transcribe_file(audio, &name, &settings.words).await.map_err(|e| e.to_string())?;
+    if heard.text.is_empty() {
+        return Err("No speech found in that file.".into());
+    }
+    let input = DictationInput {
+        wav: Vec::new(),
+        heard: Some(heard),
+        write_in: settings.write_in,
+        words: settings.words.clone(),
+        snippets: Vec::new(),
+        style: Style::Plain,
+    };
+    let result = dictate(input, &plotweaver, &model).await.map_err(|e| e.to_string())?;
+    Ok(crate::flow::save(
+        &app,
+        Entry {
+            id: 0,
+            at: now_ms(),
+            kind: Kind::VoiceNote,
+            words: count_words(&result.text),
+            text: result.text,
+            heard: result.heard,
+            languages: result.languages,
+            app: Some(name),
+            seconds: 0.0,
+        },
+    ))
+}
+
+#[tauri::command]
+pub fn read_text(app: AppHandle, text: String) -> Result<(), String> {
+    crate::flow::read_text(&app, text)
+}
+
+#[tauri::command]
+pub fn stop_reading(app: AppHandle) {
+    crate::flow::stop_reading(&app);
 }
