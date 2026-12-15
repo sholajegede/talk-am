@@ -21,6 +21,7 @@
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/outfit": "^5.3.1",
     "ai": "^7.1.5",
+    "convex": "^1.51.2",
     "next": "^16.5.1",
     "plotweaver-ai-provider": "^0.1.0",
     "react": "^19.3.1",

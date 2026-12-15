@@ -1,0 +1,413 @@
+.ad,
+.ad-login {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+}
+
+.ad {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 32px 28px 80px;
+}
+
+.ad-mark {
+  margin: 0;
+  font: 700 26px/1 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.ad-mark span {
+  background: var(--lime);
+  border-radius: 6px;
+  padding: 0 6px 2px;
+}
+
+.ad-sub {
+  margin: 8px 0 0;
+  color: var(--grey);
+  font-size: 14px;
+}
+
+.ad-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+.ad-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.ad-range {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+
+.ad-range button,
+.ad-out {
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: transparent;
+  font-size: 14px;
+  color: var(--grey);
+}
+
+.ad-range button[aria-checked='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ad-out {
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+}
+
+.ad-error {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff1ed;
+  color: #a3341a;
+  font-weight: 500;
+}
+
+.ad-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.ad-stat {
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+
+.ad-stat-label,
+.ad-stat-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--grey);
+}
+
+.ad-stat-value {
+  margin: 6px 0 2px;
+  font: 700 34px/1.05 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.ad-grid,
+.ad-grid-2 {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ad-grid {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.ad-grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+}
+
+.ad-section {
+  margin: 34px 0 12px;
+  font: 700 26px/1.1 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.ad-panel {
+  padding: 18px 20px 20px;
+  border-radius: 18px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.ad-panel.wide {
+  margin-bottom: 10px;
+}
+
+.ad-panel header {
+  margin-bottom: 12px;
+}
+
+.ad-panel h2 {
+  margin: 0;
+  font: 600 16px/1.3 var(--body);
+}
+
+.ad-panel header p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--grey);
+}
+
+.ad-empty {
+  margin: 6px 0;
+  color: var(--grey);
+  font-size: 14px;
+}
+
+.ad-bars {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ad-bars li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+
+.ad-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: #e4ebe6;
+}
+
+.ad-bar-label,
+.ad-bar-value {
+  position: relative;
+}
+
+.ad-bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ad-bar-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.ad-trend {
+  margin: 0;
+}
+
+.ad-trend figcaption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.ad-trend-plot {
+  position: relative;
+}
+
+.ad-trend svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ad-grid line.ad-grid,
+.ad-trend .ad-grid {
+  stroke: #e3e9e5;
+  stroke-width: 1;
+}
+
+.ad-axis {
+  fill: #7f8f8d;
+  font-size: 11px;
+}
+
+.ad-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.ad-area {
+  fill: var(--ink);
+  opacity: 0.07;
+}
+
+.ad-mark {
+  fill: var(--ink);
+}
+
+.ad-cross {
+  stroke: #9aaaa7;
+  stroke-dasharray: 3 3;
+}
+
+.ad-dot {
+  fill: var(--ink);
+  stroke: var(--white);
+  stroke-width: 2;
+}
+
+.ad-tip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: grid;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ad-tip span {
+  color: #b5c2bf;
+  font-size: 12px;
+}
+
+.ad-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.ad-table th {
+  padding: 6px 8px;
+  text-align: left;
+  font-weight: 500;
+  color: var(--grey);
+  border-bottom: 1px solid var(--line);
+}
+
+.ad-table td {
+  padding: 8px;
+  border-bottom: 1px solid #edf1ee;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-visits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ad-visits > li {
+  border-bottom: 1px solid #edf1ee;
+}
+
+.ad-visits button {
+  display: grid;
+  grid-template-columns: 1.2fr 1.3fr 1.4fr 1fr 0.6fr 0.6fr;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 6px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.ad-visits button:hover {
+  background: #f6f8f6;
+}
+
+.ad-who {
+  font-weight: 600;
+}
+
+.ad-who em {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--lime);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ad-when {
+  color: var(--grey);
+}
+
+.ad-journey {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0 6px 0 22px;
+  font-size: 14px;
+}
+
+.ad-kind {
+  display: inline-block;
+  min-width: 72px;
+  color: var(--grey);
+}
+
+.ad-login {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.ad-login form {
+  display: grid;
+  gap: 16px;
+  width: min(380px, 100%);
+  padding: 32px;
+  border-radius: 24px;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+
+.ad-login label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.ad-login input {
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+}
+
+.ad-login button {
+  padding: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 15px var(--body);
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .ad-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .ad-visits button {
+    grid-template-columns: 1fr 1fr;
+  }
+}
