@@ -28,9 +28,9 @@ function shortcut(
 export function shortcutsFor(mac: boolean): Shortcut[] {
   return mac
     ? [
-        shortcut('dictate', ['⌥', 'Space'], 'Space', { alt: true }),
-        shortcut('command', ['⌥', '⇧', 'Space'], 'Space', { alt: true, shift: true }),
-        shortcut('read', ['⌥', '⇧', 'R'], 'KeyR', { alt: true, shift: true }),
+        shortcut('dictate', ['Option', 'Space'], 'Space', { alt: true }),
+        shortcut('command', ['Option', 'Shift', 'Space'], 'Space', { alt: true, shift: true }),
+        shortcut('read', ['Option', 'Shift', 'R'], 'KeyR', { alt: true, shift: true }),
       ]
     : [
         shortcut('dictate', ['Ctrl', 'Shift', 'Space'], 'Space', { ctrl: true, shift: true }),

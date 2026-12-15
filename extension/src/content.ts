@@ -6,7 +6,7 @@ import { remember, selectedText, writeAt, type Spot } from './write';
 const TAP_MS = 350;
 const mac = isMac();
 const shortcuts = shortcutsFor(mac);
-const keys = (action: Shortcut['action']) => shortcuts.find((s) => s.action === action)!.keys.join(' ');
+const keys = (action: Shortcut['action']) => shortcuts.find((s) => s.action === action)!.keys.join(' + ');
 
 let pill: Pill | null = null;
 let spot: Spot | null = null;
