@@ -20,7 +20,7 @@ pub use error::Error;
 pub use languages::{Language, WriteIn};
 pub use live::{transcribe_live, LiveText};
 pub use model::{list_models, Model, Provider, PROVIDERS};
-pub use pipeline::{command, dictate, Command, Dictation, DictationInput};
+pub use pipeline::{command, dictate, write_document, Command, Dictation, DictationInput, DocumentChange, DocumentInput, Replacement};
 pub use plotweaver::{Plotweaver, Transcript};
 pub use speech::{guess_language, read_aloud, READ_LIMIT};
 pub use snippets::{match_snippet, Snippet};

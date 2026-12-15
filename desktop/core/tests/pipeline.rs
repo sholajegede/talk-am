@@ -208,3 +208,53 @@ async fn sends_whatsapp_notes_as_ogg() {
     assert_eq!(heard.text, "I don reach");
     assert_eq!(heard.languages, vec!["pcm"]);
 }
+
+fn document(body: &str) -> talkam_core::DocumentInput {
+    talkam_core::DocumentInput {
+        wav: vec![0; 100],
+        heard: None,
+        write_in: WriteIn::Spoken,
+        words: vec![],
+        snippets: vec![],
+        style: Style::Draft,
+        title: String::new(),
+        body: body.into(),
+    }
+}
+
+#[tokio::test]
+async fn a_spoken_title_names_the_document_instead_of_being_written() {
+    let server = MockServer::start().await;
+    let pw = plotweaver(&server, "okay so the title of this book is the curious mind", "en", &["en"]).await;
+    anthropic_replies(&server, "none yet", r#"{"title": "The Curious Mind", "insert": "", "replace": []}"#).await;
+
+    let change = talkam_core::write_document(document(""), &pw, &anthropic(&server)).await.unwrap();
+    assert_eq!(change.title.as_deref(), Some("The Curious Mind"));
+    assert_eq!(change.insert, "");
+}
+
+#[tokio::test]
+async fn edits_only_apply_to_text_that_is_in_the_document() {
+    let server = MockServer::start().await;
+    let pw = plotweaver(&server, "delete the last sentence", "en", &["en"]).await;
+    anthropic_replies(
+        &server,
+        "Bisi walked home.",
+        r#"{"title": null, "insert": "", "replace": [{"find": " It rained.", "with": ""}, {"find": "Not there", "with": "x"}]}"#,
+    )
+    .await;
+
+    let change = talkam_core::write_document(document("Bisi walked home. It rained."), &pw, &anthropic(&server)).await.unwrap();
+    assert_eq!(change.replace, vec![talkam_core::Replacement { find: " It rained.".into(), with: String::new() }]);
+}
+
+#[tokio::test]
+async fn without_a_model_the_words_go_in_as_heard() {
+    let server = MockServer::start().await;
+    let pw = plotweaver(&server, "Ṣé o ti jẹun?", "yo", &["yo"]).await;
+    let none = Model::from_settings("none", "", "", "");
+
+    let change = talkam_core::write_document(document(""), &pw, &none).await.unwrap();
+    assert_eq!(change.insert, "Ṣé o ti jẹun?");
+    assert!(change.title.is_none());
+}

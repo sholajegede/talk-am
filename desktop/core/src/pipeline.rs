@@ -1,6 +1,7 @@
 use crate::languages::label_for;
 use crate::prompts::prompts;
 use crate::{match_snippet, Error, Language, Model, Plotweaver, Result, Snippet, Style, Transcript, WriteIn};
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 pub struct DictationInput {
@@ -115,7 +116,7 @@ struct CommandReply {
     text: Option<String>,
 }
 
-fn parse_reply(reply: &str) -> Option<CommandReply> {
+fn json_in<T: DeserializeOwned>(reply: &str) -> Option<T> {
     let start = reply.find('{')?;
     let end = reply.rfind('}')?;
     serde_json::from_str(&reply[start..=end]).ok()
@@ -151,7 +152,7 @@ pub async fn command(
     };
     let reply = model.complete(&system(&[Some(&prompts().command)], words), &prompt).await?;
 
-    let text = match parse_reply(&reply) {
+    let text = match json_in::<CommandReply>(&reply) {
         Some(CommandReply { translate_to: Some(to), translate_from, .. }) if selected.is_some() => {
             let target = Language::from_code(&to);
             let source = translate_from.as_deref().and_then(Language::from_code).unwrap_or(Language::En);
@@ -164,4 +165,132 @@ pub async fn command(
         _ => reply,
     };
     Ok(Command { text, instruction: heard.text, languages: heard.languages })
+}
+
+/// How much of a document goes to the model with each dictation.
+const CONTEXT_CHARS: usize = 6000;
+
+pub struct DocumentInput {
+    pub wav: Vec<u8>,
+    pub heard: Option<Transcript>,
+    pub write_in: WriteIn,
+    pub words: Vec<String>,
+    pub snippets: Vec<Snippet>,
+    pub style: Style,
+    pub title: String,
+    /// The document as it is now, for context and for edits.
+    pub body: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Replacement {
+    pub find: String,
+    pub with: String,
+}
+
+/// What one dictation does to a document: name it, add to it, change what is there, or all three.
+#[derive(Debug, Clone, Serialize)]
+pub struct DocumentChange {
+    pub title: Option<String>,
+    pub insert: String,
+    pub replace: Vec<Replacement>,
+    pub heard: String,
+    pub languages: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct DocumentReply {
+    title: Option<String>,
+    insert: Option<String>,
+    replace: Option<Vec<Replacement>>,
+}
+
+fn tail(text: &str, max: usize) -> &str {
+    let count = text.chars().count();
+    if count <= max {
+        return text;
+    }
+    let start = text.char_indices().nth(count - max).map_or(0, |(i, _)| i);
+    &text[start..]
+}
+
+/// Writes speech into a document with the document in view, so the model can tell a title or
+/// an edit from content, keep names consistent and continue where the writing left off.
+/// Without a model it adds the words as heard.
+pub async fn write_document(input: DocumentInput, plotweaver: &Plotweaver, model: &Model) -> Result<DocumentChange> {
+    let heard = match input.heard {
+        Some(heard) if !heard.text.is_empty() => heard,
+        _ => plotweaver.transcribe(input.wav, &input.words).await?,
+    };
+    if heard.text.is_empty() {
+        return Err(Error::NothingHeard);
+    }
+    let change = |title: Option<String>, insert: String, replace: Vec<Replacement>| DocumentChange {
+        title,
+        insert,
+        replace,
+        heard: heard.text.clone(),
+        languages: heard.languages.clone(),
+    };
+    if let Some(snippet) = match_snippet(&heard.text, &input.snippets) {
+        return Ok(change(None, snippet.text.clone(), Vec::new()));
+    }
+    if model.is_none() {
+        let dictation = DictationInput {
+            wav: Vec::new(),
+            heard: Some(heard.clone()),
+            write_in: input.write_in,
+            words: input.words,
+            snippets: Vec::new(),
+            style: input.style,
+        };
+        let text = dictate(dictation, plotweaver, model).await?.text;
+        return Ok(change(None, text, Vec::new()));
+    }
+
+    let p = prompts();
+    let only = (heard.languages.len() == 1).then(|| heard.languages[0].as_str());
+    let target = input.write_in.language().filter(|l| only != Some(l.code()));
+    let (language, translate_to) = match target {
+        None => (&p.keep_mix, None),
+        Some(Language::En) => (&p.english, None),
+        Some(other) => (&p.english, Some(other)),
+    };
+    let guide = match (target.is_some(), heard.main.as_deref().and_then(Language::from_code)) {
+        (true, Some(source)) if source != Language::En => plotweaver.translate(&heard.text, source, Language::En).await.ok(),
+        _ => None,
+    };
+
+    let title = input.title.trim();
+    let mut prompt = format!(
+        "<document_title>{}</document_title>\n\n<document>\n{}\n</document>\n\n{}\n\n<speech>\n{}\n</speech>",
+        if title.is_empty() { "none yet" } else { title },
+        tail(&input.body, CONTEXT_CHARS),
+        heard_line(&heard.languages),
+        heard.text,
+    );
+    if let Some(guide) = &guide {
+        prompt.push_str(&format!("\n\n<machine_translation>\n{guide}\n</machine_translation>\n\n{}", p.guide));
+    }
+    let instructions = system(&[Some(&p.rules), Some(language), input.style.instruction(), Some(&p.document)], &input.words);
+    let reply = model.complete(&instructions, &prompt).await?;
+
+    let (title, insert, replace) = match json_in::<DocumentReply>(&reply) {
+        Some(parsed) => (
+            parsed.title.map(|t| t.trim().to_owned()).filter(|t| !t.is_empty()),
+            parsed.insert.unwrap_or_default().trim().to_owned(),
+            parsed
+                .replace
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|r| !r.find.is_empty() && input.body.contains(&r.find))
+                .collect(),
+        ),
+        None => (None, reply.trim().to_owned(), Vec::new()),
+    };
+    let insert = match translate_to {
+        Some(language) if !insert.is_empty() => plotweaver.translate(&insert, Language::En, language).await?,
+        _ => insert,
+    };
+    Ok(change(title, insert, replace))
 }

@@ -14,6 +14,7 @@ pub struct Prompts {
     pub spelling: String,
     pub styles: Styles,
     pub command: String,
+    pub document: String,
 }
 
 #[derive(Deserialize)]
