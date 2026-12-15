@@ -1,32 +1,39 @@
 import { DemoMount } from '@/components/demo-mount';
+import { Steps } from '@/components/landing/steps';
+import { Tour } from '@/components/landing/tour';
 
 const GITHUB = 'https://github.com/sholajegede/talk-am';
 const RELEASES = `${GITHUB}/releases/latest`;
 
+const LANGUAGES = [
+  { label: 'English', lang: undefined },
+  { label: 'Pidgin', lang: 'pcm' },
+  { label: 'Yorùbá', lang: 'yo' },
+  { label: 'Hausa', lang: 'ha' },
+  { label: 'Igbo', lang: 'ig' },
+];
+
 const FEATURES = [
   {
-    title: 'Works wherever you type',
-    body: 'WhatsApp, Slack, Gmail, Notion, Word, VS Code. If there is a cursor, you can talk there.',
-  },
-  {
-    title: 'Comes out in the language you need',
-    body: 'Talk in your usual mix and get the message as you said it, or written fully in English, Pidgin, Yorùbá, Hausa or Igbo.',
-  },
-  {
-    title: 'Tell it what to do with your text',
+    title: 'Command mode',
     body: 'Select a paragraph, hold the command keys and say "make am formal", "shorten this" or "translate to Hausa".',
+    wide: true,
   },
   {
-    title: 'Writes to suit the app',
-    body: 'Casual in chats, complete sentences in email and documents, exact words and numbers in code editors.',
+    title: 'Five ways out',
+    body: 'Keep your mix as you said it, or get it written fully in English, Pidgin, Yorùbá, Hausa or Igbo.',
   },
   {
-    title: 'Spells your names right',
-    body: 'Add the names, streets and brands you say often. Save snippets for account details and replies you send every day.',
+    title: 'Snippets',
+    body: 'Say "my account details" and the saved text is typed, exactly as you wrote it.',
   },
   {
-    title: 'Keeps your history on your computer',
-    body: 'Every dictation, searchable, plus the words you have dictated and the time you have saved. Nothing is stored online.',
+    title: 'Your dictionary',
+    body: 'Names, streets and brands you say often, spelled your way every time.',
+  },
+  {
+    title: 'Hands-free',
+    body: 'Tap the shortcut once to keep talking without holding a key. Tap again to stop.',
   },
 ];
 
@@ -55,99 +62,115 @@ const FAQ = [
   },
 ];
 
-function Mixed() {
+function Wave() {
   return (
-    <figure className="mixed" aria-label="A sentence that switches between Pidgin, English and Yorùbá">
-      <p className="mixed-said">
-        <span>ehm</span>{' '}
-        <span className="pcm" lang="pcm">
-          abeg
-        </span>{' '}
-        <span className="en">send the invoice before four,</span>{' '}
-        <span className="yo" lang="yo">
-          ẹ jọ̀ọ́
-        </span>{' '}
-        <span className="pcm" lang="pcm">
-          tell Mama say I go call am tonight
-        </span>
-      </p>
-      <figcaption className="mixed-key">
-        <span className="pcm">Pidgin</span>
-        <span className="en">English</span>
-        <span className="yo">Yorùbá</span>
-      </figcaption>
-      <p className="mixed-out" lang="yo">
-        Abeg, send the invoice before 4pm. Ẹ jọ̀ọ́, tell Mama say I go call am tonight.
-      </p>
-    </figure>
+    <span className="h-wave" aria-hidden>
+      {[0.45, 0.8, 1, 0.65, 0.9, 0.5].map((h, i) => (
+        <i key={i} style={{ height: `${h * 100}%`, animationDelay: `${i * 90}ms` }} />
+      ))}
+    </span>
   );
 }
 
 export default function Page() {
   return (
     <div className="site">
-      <header className="top">
+      <header className="nav">
         <a href="#" className="wordmark" aria-label="Talk Am home">
           Talk <span className="am">Am</span>
         </a>
-        <nav className="links">
+        <nav className="nav-links">
           <a href="#how">How it works</a>
+          <a href="#app">The app</a>
+          <a href="#keys">Your keys</a>
           <a href="#faq">Questions</a>
-          <a href={GITHUB}>GitHub</a>
-          <a className="pill-link" href="#download">
+        </nav>
+        <div className="nav-end">
+          <a className="nav-github" href={GITHUB}>
+            GitHub
+          </a>
+          <a className="nav-cta" href="#download">
             Download
           </a>
-        </nav>
+        </div>
       </header>
 
       <section className="hero">
-        <div className="hero-copy">
-          <h1>Talk the way you talk.</h1>
-          <p className="lede">
-            Voice typing for Mac and Windows that understands English, Pidgin, <span lang="yo">Yorùbá</span>, Hausa and
-            Igbo in the same sentence. Hold a key in any app, talk, and clean text appears where your cursor is.
-          </p>
-        </div>
-        <DemoMount />
+        <p className="badge">
+          <span>New</span> Speech AI by Plotweaver
+        </p>
+        <h1>
+          Talk{' '}
+          <span className="h-keys" aria-label="Option Space">
+            <kbd>⌥</kbd>
+            <kbd>Space</kbd>
+          </span>{' '}
+          the way
+          <br />
+          you <Wave /> talk.
+        </h1>
+        <p className="hero-sub">
+          Voice typing for Mac and Windows that understands English, Pidgin, <span lang="yo">Yorùbá</span>, Hausa and
+          Igbo in the same sentence.
+        </p>
         <div className="hero-cta">
-          <div className="cta">
-            <a className="button" href={RELEASES}>
-              Download for Mac
-            </a>
-            <a className="button outline" href={RELEASES}>
-              Download for Windows
-            </a>
-          </div>
-          <p className="small">Free and open source. No account. You bring your own keys.</p>
+          <a className="button" href={RELEASES}>
+            Download for Mac
+          </a>
+          <a className="button light" href={RELEASES}>
+            Download for Windows
+          </a>
         </div>
+        <p className="hero-note">Free and open source. No account. You bring your own keys.</p>
       </section>
 
-      <section className="band" id="how">
-        <div className="band-copy">
-          <h2>Most voice typing picks one language and hopes.</h2>
-          <p>
-            Real conversations in Lagos, Kano and Enugu switch languages mid-sentence. Tools built for English drop the
-            words they don&apos;t expect, or make you choose a language before you speak. Talk Am sends your voice to{' '}
-            <a href="https://plotweaver.app">Plotweaver</a>, which is built for Nigerian languages and reports every
-            language it hears, then a writing model of your choice tidies it into the message you meant.
-          </p>
-        </div>
-        <Mixed />
+      <section className="stage" aria-label="Try Talk Am">
+        <DemoMount />
       </section>
 
-      <section className="features">
-        <h2>Everything you do with a keyboard, with your voice.</h2>
-        <dl>
-          {FEATURES.map((f) => (
-            <div key={f.title}>
-              <dt>{f.title}</dt>
-              <dd>{f.body}</dd>
-            </div>
+      <section className="langs" aria-label="Languages">
+        <p>Hears the way Nigeria talks, one language or five</p>
+        <ul>
+          {LANGUAGES.map((l) => (
+            <li key={l.label} lang={l.lang}>
+              {l.label}
+            </li>
           ))}
-        </dl>
+        </ul>
       </section>
 
-      <section className="keys">
+      <section className="block" id="how">
+        <h2>
+          A sentence in three languages used to break voice typing.
+          <br />
+          Now it&apos;s one key.
+        </h2>
+        <Steps />
+        <p className="proof">
+          Most dictation tools pick one language per recording. Talk Am sends your voice to{' '}
+          <a href="https://plotweaver.app">Plotweaver</a>, which is built for Nigerian languages and reports every
+          language it heard, then a writing model of your choice tidies it into the message you meant.
+        </p>
+      </section>
+
+      <section className="block" id="app">
+        <h2>Lives in your menu bar. Works in every app.</h2>
+        <Tour />
+      </section>
+
+      <section className="block">
+        <h2>Everything you do with a keyboard, with your voice.</h2>
+        <div className="bento">
+          {FEATURES.map((f) => (
+            <article key={f.title} className={f.wide ? 'tile wide' : 'tile'}>
+              <h3>{f.title}</h3>
+              <p>{f.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="keys" id="keys">
         <div>
           <h2>Your keys, your bill.</h2>
           <p>
@@ -164,7 +187,7 @@ export default function Page() {
         </ul>
       </section>
 
-      <section className="download" id="download">
+      <section className="block" id="download">
         <h2>Get Talk Am.</h2>
         <div className="download-grid">
           <a className="platform" href={RELEASES}>
@@ -182,7 +205,7 @@ export default function Page() {
         </p>
       </section>
 
-      <section className="faq" id="faq">
+      <section className="block faq" id="faq">
         <h2>Questions</h2>
         {FAQ.map((item) => (
           <details key={item.q}>
