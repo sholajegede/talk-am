@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { save as saveDialog } from '@tauri-apps/plugin-dialog';
-import { api, errorText, WRITE_IN, type Doc, type DocKind, type WriteStatus } from '../api';
+import { api, errorText, WRITE_IN, type Doc, type DocChange, type DocKind, type WriteStatus } from '../api';
 import { PageHead, TalkKeys } from '../components/ui';
 import { useApp } from '../context';
 
@@ -139,7 +139,8 @@ function Editor({ initial, onClose }: { initial: Doc; onClose: () => void }) {
   const [status, setStatus] = useState<WriteStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const body = useRef<HTMLTextAreaElement>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const [note, setNote] = useState<string | null>(null);
   const caret = useRef<[number, number]>([initial.body.length, initial.body.length]);
   const latest = useRef(doc);
   const timer = useRef<number>(0);
@@ -163,26 +164,44 @@ function Editor({ initial, onClose }: { initial: Doc; onClose: () => void }) {
   );
 
   useEffect(() => {
-    void api.setWriteTarget({ kind: doc.kind, writeIn: doc.writeIn });
-  }, [doc.kind, doc.writeIn]);
+    void api.setWriteTarget({ id: doc.id, kind: doc.kind, writeIn: doc.writeIn });
+  }, [doc.id, doc.kind, doc.writeIn]);
 
   useEffect(() => {
     const stops = [
       listen<WriteStatus>('write-status', ({ payload }) => {
         setStatus(payload);
         if (payload !== 'error') setError(null);
+        if (payload === 'listening') setNote(null);
       }),
-      listen<string>('write-text', ({ payload }) => {
+      listen<DocChange>('write-change', ({ payload }) => {
         const current = latest.current;
+        let body = current.body;
         const [from, to] = caret.current;
-        const before = current.body.slice(0, from);
-        const piece = join(before, payload, current.kind);
-        const next = before + piece + current.body.slice(to);
-        const at = from + piece.length;
+        let at = from;
+        if (payload.insert) {
+          const before = body.slice(0, from);
+          const piece = join(before, payload.insert, current.kind);
+          body = before + piece + body.slice(to);
+          at = from + piece.length;
+        }
+        let edits = 0;
+        for (const { find, with: replacement } of payload.replace) {
+          const i = body.lastIndexOf(find);
+          if (i < 0) continue;
+          body = body.slice(0, i) + replacement + body.slice(i + find.length);
+          if (i < at) at = Math.max(i + replacement.length, at - find.length + replacement.length);
+          edits += 1;
+        }
         caret.current = [at, at];
-        persist({ ...current, body: next });
+        persist({ ...current, body, title: payload.title ?? current.title });
+        const notes = [
+          payload.title && `Title set to “${payload.title}”`,
+          edits && `${edits} change${edits > 1 ? 's' : ''} made`,
+        ];
+        setNote(notes.filter(Boolean).join('. ') || null);
         requestAnimationFrame(() => {
-          const area = body.current;
+          const area = bodyRef.current;
           if (!area) return;
           area.focus();
           area.setSelectionRange(at, at);
@@ -193,20 +212,24 @@ function Editor({ initial, onClose }: { initial: Doc; onClose: () => void }) {
   }, [persist]);
 
   useEffect(() => {
-    const area = body.current;
+    const area = bodyRef.current;
     if (!area) return;
     area.style.height = 'auto';
     area.style.height = `${area.scrollHeight}px`;
   }, [doc.body]);
 
   const remember = () => {
-    const area = body.current;
+    const area = bodyRef.current;
     if (area) caret.current = [area.selectionStart, area.selectionEnd];
   };
 
   const talk = async () => {
     remember();
     try {
+      if (status === 'idle' || status === 'error') {
+        window.clearTimeout(timer.current);
+        await api.saveDocument(latest.current);
+      }
       await api.writeTalk();
     } catch (e) {
       setError(errorText(e));
@@ -283,7 +306,7 @@ function Editor({ initial, onClose }: { initial: Doc; onClose: () => void }) {
         onChange={(e) => persist({ ...doc, title: e.target.value })}
       />
       <textarea
-        ref={body}
+        ref={bodyRef}
         className="editor-body"
         value={doc.body}
         placeholder="Press Talk and start speaking, or type here."
@@ -300,9 +323,11 @@ function Editor({ initial, onClose }: { initial: Doc; onClose: () => void }) {
         </button>
         <p>
           {status === 'listening' ? (
-            'Listening. Talk for as long as you like, up to ten minutes, then press Stop.'
+            'Listening. Say the title, ask for a change, or just keep talking. Press Stop when you finish.'
           ) : busy ? (
             'Writing it out…'
+          ) : note ? (
+            note
           ) : (
             <>
               Or hold <TalkKeys settings={view.settings} platform={view.platform} /> while this window is in front.

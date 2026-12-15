@@ -8,7 +8,7 @@ use crate::system;
 use serde::Serialize;
 use std::time::{Duration, Instant};
 use talkam_core::{
-    command, dictate, encode_wav, read_aloud, style_for_app, transcribe_live, DictationInput, Model, Plotweaver, Style,
+    command, dictate, encode_wav, read_aloud, style_for_app, transcribe_live, DictationInput, DocumentInput, Model, Plotweaver, Style,
     Transcript, SAMPLE_RATE,
 };
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition};
@@ -351,7 +351,8 @@ async fn write(
     Ok(())
 }
 
-/// Writes speech into the document open in the Write space, in that document's style and language.
+/// Writes speech into the document open in the Write space. The model sees the document, so a
+/// spoken title names it, a spoken edit changes it, and everything else is added in its style.
 async fn write_document(
     app: &AppHandle,
     target: WriteTarget,
@@ -359,29 +360,38 @@ async fn write_document(
     heard: Option<Transcript>,
     seconds: f64,
 ) -> Result<(), String> {
-    let settings = app.state::<AppState>().settings();
+    let state = app.state::<AppState>();
+    let settings = state.settings();
+    let (title, body) = state
+        .documents
+        .lock()
+        .unwrap()
+        .get(target.id)
+        .map(|d| (d.title.clone(), d.body.clone()))
+        .ok_or("This document was deleted.")?;
     let plotweaver = plotweaver()?;
-    let input = DictationInput {
+    let input = DocumentInput {
         wav,
         heard,
         write_in: target.write_in,
         words: settings.words.clone(),
         snippets: settings.snippets.clone(),
         style: target.kind.style(),
+        title,
+        body,
     };
-    let result = dictate(input, &plotweaver, &model(&settings)).await.map_err(|e| e.to_string())?;
-    let _ = app.emit_to("main", "write-text", &result.text);
-    let kind = if result.snippet.is_some() { Kind::Snippet } else { Kind::Dictation };
+    let change = talkam_core::write_document(input, &plotweaver, &model(&settings)).await.map_err(|e| e.to_string())?;
+    let _ = app.emit_to("main", "write-change", &change);
     save(
         app,
         Entry {
             id: 0,
             at: now_ms(),
-            kind,
-            words: count_words(&result.text),
-            text: result.text,
-            heard: result.heard,
-            languages: result.languages,
+            kind: Kind::Dictation,
+            words: count_words(&change.insert),
+            text: change.insert,
+            heard: change.heard,
+            languages: change.languages,
             app: Some("Write".into()),
             seconds,
         },

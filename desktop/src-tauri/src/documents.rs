@@ -41,6 +41,7 @@ pub struct Document {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WriteTarget {
+    pub id: u64,
     pub kind: DocKind,
     pub write_in: WriteIn,
 }
@@ -77,6 +78,10 @@ impl Documents {
         existing.write_in = changed.write_in;
         existing.updated = now_ms();
         Some(existing.clone())
+    }
+
+    pub fn get(&self, id: u64) -> Option<&Document> {
+        self.items.iter().find(|d| d.id == id)
     }
 
     pub fn delete(&mut self, id: u64) {
