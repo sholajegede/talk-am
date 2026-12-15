@@ -1,6 +1,6 @@
 # Talk Am
 
-Voice typing for Mac and Windows that understands the way Nigerians actually talk. Hold one key in any app, say "abeg send the invoice before four, ẹ jọ̀ọ́ tell Mama say I go call am tonight", let go, and clean text appears where your cursor is.
+Voice typing for Mac and Windows that understands the way Nigerians actually talk, for messages, journals, books and lesson notes. Hold one key in any app, say "abeg send the invoice before four, ẹ jọ̀ọ́ tell Mama say I go call am tonight", let go, and clean text appears where your cursor is.
 
 ![How Talk Am works](docs/architecture.png)
 
@@ -11,6 +11,7 @@ It is free and open source. You bring your own keys, so there is no account, no 
 ## What it does
 
 - **Hold one key to talk, in any app.** Hold <kbd>Fn</kbd> on a Mac or the right <kbd>Ctrl</kbd> on Windows. Tap it once instead to talk hands-free, and tap again to stop. Pressed with another key, it is left alone, so your key combinations still work. <kbd>Option</kbd> <kbd>Space</kbd> (<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Space</kbd> on Windows) works too.
+- **A space for long writing.** Journal entries, drafts of books and posts, lesson or sermon notes, and letters. Talk for up to ten minutes at a time and the words go into the document, written for that kind of writing: your own voice in a journal, Yorùbá, Igbo, Hausa and Pidgin lines kept inside English prose in a draft, headings and points in notes. Everything stays on your computer, and you can export it as Markdown or text.
 - **Write it in any of five languages.** Keep your mix as you spoke it, or get the message fully in English, Pidgin, Yorùbá, Hausa or Igbo. Plotweaver does the translation.
 - **Command mode.** Select text, hold <kbd>Option</kbd> <kbd>Shift</kbd> <kbd>Space</kbd> and say what to do: "make am formal", "shorten this", "translate to Hausa". With nothing selected, it writes what you ask for.
 - **Styles per app.** Casual in WhatsApp and Slack, complete sentences in Mail and Notion, exact words in VS Code and the terminal. Choose your own style for any app.
