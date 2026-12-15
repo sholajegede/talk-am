@@ -3,7 +3,7 @@ import { listen } from '@tauri-apps/api/event';
 import { api, LANGUAGE_LABELS, type Entry, type Stats } from '../api';
 import type { PageId } from '../app';
 import { EntryCard } from '../components/entry';
-import { Keycaps } from '../components/ui';
+import { Keycaps, TalkKeys } from '../components/ui';
 import { useApp } from '../context';
 
 function duration(minutes: number): string {
@@ -19,7 +19,12 @@ function Bars({ days }: { days: number[] }) {
     <figure className="bars" aria-label="Words dictated each day for the last 14 days">
       <div className="bars-plot">
         {days.map((words, i) => (
-          <span key={i} title={`${words} words`} style={{ height: `${Math.max(4, (words / max) * 100)}%` }} className={words ? 'on' : undefined} />
+          <span
+            key={i}
+            title={`${words} words`}
+            style={{ height: `${Math.max(4, (words / max) * 100)}%` }}
+            className={words ? 'on' : undefined}
+          />
         ))}
       </div>
       <figcaption>
@@ -52,13 +57,25 @@ export function Home({ go }: { go: (page: PageId) => void }) {
   return (
     <div className="home">
       <h1 className="hero-line">
-        Hold <Keycaps shortcut={settings.dictateShortcut} platform={platform} size="lg" /> and talk.
+        Hold <TalkKeys settings={settings} platform={platform} size="lg" /> and talk.
       </h1>
       <p className="hero-sub">
-        Let go and the words appear where your cursor is. Tap it once to talk hands-free, tap again to stop. Select
-        text and hold <Keycaps shortcut={settings.commandShortcut} platform={platform} /> to say what to do with it, or
-        press <Keycaps shortcut={settings.readShortcut} platform={platform} /> to hear it read aloud.
+        Let go and the words appear where your cursor is. Tap it once to talk hands-free, tap again to stop. Select text
+        and hold <Keycaps shortcut={settings.commandShortcut} platform={platform} /> to say what to do with it, or press{' '}
+        <Keycaps shortcut={settings.readShortcut} platform={platform} /> to hear it read aloud.
       </p>
+
+      {view.globeKeyBusy && (
+        <div className="notice">
+          <p>
+            Your Fn key also does something in macOS, like opening the emoji picker. In Keyboard settings, set “Press 🌐
+            key to” to Do Nothing so holding it only talks.
+          </p>
+          <button className="button" onClick={() => void api.askPermission('keyboard')}>
+            Open Keyboard settings
+          </button>
+        </div>
+      )}
 
       {view.shortcutError && (
         <div className="notice">
@@ -105,7 +122,10 @@ export function Home({ go }: { go: (page: PageId) => void }) {
 
       <label className="try">
         <span>Try it here</span>
-        <textarea rows={3} placeholder="Click here, hold the keys and say something the way you'd say it to a friend." />
+        <textarea
+          rows={3}
+          placeholder="Click here, hold the keys and say something the way you'd say it to a friend."
+        />
       </label>
 
       {recent.length > 0 && (

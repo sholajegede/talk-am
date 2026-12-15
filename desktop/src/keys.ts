@@ -1,21 +1,21 @@
-const MAC_SYMBOLS: Record<string, string> = {
-  Alt: '⌥',
-  Option: '⌥',
-  Shift: '⇧',
-  Ctrl: '⌃',
-  Control: '⌃',
-  Super: '⌘',
-  Cmd: '⌘',
-  Command: '⌘',
-  CmdOrCtrl: '⌘',
+const MAC_NAMES: Record<string, string> = {
+  Alt: 'Option',
+  Option: 'Option',
+  Shift: 'Shift',
+  Ctrl: 'Control',
+  Control: 'Control',
+  Super: 'Cmd',
+  Cmd: 'Cmd',
+  Command: 'Cmd',
+  CmdOrCtrl: 'Cmd',
 };
 
-/** Splits "Alt+Shift+Space" into the keys to draw, with Mac symbols on a Mac. */
+/** Splits "Alt+Shift+Space" into the keys to draw, named the way they are printed on a Mac keyboard on a Mac. */
 export function keycaps(shortcut: string, platform: string): string[] {
   return shortcut
     .split('+')
     .filter(Boolean)
-    .map((key) => (platform === 'macos' ? (MAC_SYMBOLS[key] ?? key) : key === 'Super' ? 'Win' : key));
+    .map((key) => (platform === 'macos' ? (MAC_NAMES[key] ?? key) : key === 'Super' ? 'Win' : key));
 }
 
 const CODE_NAMES: Record<string, string> = {

@@ -18,7 +18,8 @@ const WRITE_IN: [(WriteIn, &str); 6] = [
 
 fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let settings = app.state::<AppState>().settings();
-    let hint = MenuItem::with_id(app, "hint", format!("Hold {} to talk", settings.dictate_shortcut), false, None::<&str>)?;
+    let keys = settings.hold_key.label().map(str::to_owned).unwrap_or_else(|| key_names(&settings.dictate_shortcut));
+    let hint = MenuItem::with_id(app, "hint", format!("Hold {keys} to talk"), false, None::<&str>)?;
     let open = MenuItem::with_id(app, "open", "Open Talk Am", true, None::<&str>)?;
     let languages: Vec<CheckMenuItem<Wry>> = WRITE_IN
         .iter()
@@ -68,4 +69,19 @@ pub fn refresh(app: &AppHandle) {
     if let (Some(tray), Ok(menu)) = (app.tray_by_id(TRAY_ID), menu(app)) {
         let _ = tray.set_menu(Some(menu));
     }
+}
+
+/// "Alt+Space" as the keys are printed on the keyboard: "Option + Space" on a Mac.
+fn key_names(shortcut: &str) -> String {
+    shortcut
+        .split('+')
+        .map(|key| match key {
+            "Alt" if cfg!(target_os = "macos") => "Option",
+            "Super" if cfg!(target_os = "macos") => "Cmd",
+            "Ctrl" if cfg!(target_os = "macos") => "Control",
+            "Super" => "Win",
+            other => other,
+        })
+        .collect::<Vec<_>>()
+        .join(" + ")
 }

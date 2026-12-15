@@ -106,3 +106,20 @@ pub fn ask_to_type() {
 
 #[cfg(not(target_os = "macos"))]
 pub fn ask_to_type() {}
+
+/// Whether pressing the Fn (globe) key also does something in macOS, such as opening the emoji
+/// picker. Holding Fn to talk works best with it set to Do Nothing.
+#[cfg(target_os = "macos")]
+pub fn globe_key_busy() -> bool {
+    std::process::Command::new("defaults")
+        .args(["read", "com.apple.HIToolbox", "AppleFnUsageType"])
+        .output()
+        .ok()
+        .map(|out| String::from_utf8_lossy(&out.stdout).trim() != "0")
+        .unwrap_or(true)
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn globe_key_busy() -> bool {
+    false
+}

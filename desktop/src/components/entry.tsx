@@ -31,7 +31,7 @@ export function EntryCard({ entry, onDelete }: { entry: Entry; onDelete?: (id: n
       </p>
       <div className="entry-foot">
         <button className="text-button muted" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          {entry.kind === 'command' ? 'Instruction' : 'What you said'}
+          {entry.kind === 'command' ? 'Instruction' : entry.kind === 'voicenote' ? 'What was said' : 'What you said'}
           {heard ? ` · ${heard}` : ''}
         </button>
         <span className="entry-actions">

@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::path::Path;
+use crate::holdkey::HoldKey;
 use talkam_core::{AppStyle, Language, Snippet, WriteIn};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -14,6 +15,8 @@ pub struct Settings {
     pub snippets: Vec<Snippet>,
     pub app_styles: Vec<AppStyle>,
     pub styles_by_app: bool,
+    /// One key held on its own to talk. The dictate shortcut works as well.
+    pub hold_key: HoldKey,
     pub dictate_shortcut: String,
     pub command_shortcut: String,
     pub read_shortcut: String,
@@ -41,6 +44,7 @@ impl Default for Settings {
             snippets: Vec::new(),
             app_styles: Vec::new(),
             styles_by_app: true,
+            hold_key: HoldKey::default_for_platform(),
             dictate_shortcut: dictate.into(),
             command_shortcut: command.into(),
             read_shortcut: read.into(),

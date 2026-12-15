@@ -128,6 +128,24 @@ pub fn released(app: &AppHandle, mode: Mode) {
     }
 }
 
+/// Drops the recording without writing anything, as when a held key turns out to be part of a key combination.
+pub fn cancel(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    let mode = {
+        let mut session = state.session.lock().unwrap();
+        let Session::Recording { mode, hands_free: false, .. } = &*session else { return };
+        let mode = *mode;
+        *session = Session::Idle;
+        mode
+    };
+    let _ = state.recorder.stop();
+    if let Some(live) = state.live.lock().unwrap().take() {
+        live.task.abort();
+    }
+    emit(app, "idle", mode, false, None);
+    hide_overlay(app);
+}
+
 /// Opens a live transcription when it is turned on, so words show up while the person talks.
 fn start_live(app: &AppHandle) {
     let state = app.state::<AppState>();

@@ -180,6 +180,7 @@ nav {
 
 .keycaps {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 4px;
   vertical-align: middle;
 }
@@ -762,6 +763,16 @@ textarea {
   border-color: var(--ink);
   background: var(--white);
   font-size: 14px;
+}
+
+.hold-key {
+  display: grid;
+  gap: 8px;
+  padding: 6px 0 14px;
+}
+
+.hold-key .segmented {
+  margin-top: 4px;
 }
 
 /* Controls */

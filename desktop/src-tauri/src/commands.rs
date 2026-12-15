@@ -2,7 +2,7 @@ use crate::history::{count_words, now_ms, Entry, Kind, Stats};
 use crate::secrets;
 use crate::settings::Settings;
 use crate::state::AppState;
-use crate::{shortcuts, system, tray};
+use crate::{holdkey, shortcuts, system, tray};
 use serde::Serialize;
 use talkam_core::{dictate, list_models, DictationInput, Model, Plotweaver, Provider, Style, PROVIDERS};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -16,12 +16,14 @@ pub struct View {
     providers: &'static [Provider],
     platform: &'static str,
     can_type: bool,
+    globe_key_busy: bool,
     shortcut_error: Option<String>,
     version: String,
 }
 
 fn view(app: &AppHandle, state: &AppState) -> View {
     let settings = state.settings();
+    let globe_key_busy = settings.hold_key == holdkey::HoldKey::Fn && system::globe_key_busy();
     View {
         has_plotweaver_key: secrets::has(secrets::PLOTWEAVER),
         has_model_key: secrets::has(&secrets::model_key_name(&settings.provider)),
@@ -29,6 +31,7 @@ fn view(app: &AppHandle, state: &AppState) -> View {
         providers: PROVIDERS,
         platform: if cfg!(target_os = "macos") { "macos" } else if cfg!(target_os = "windows") { "windows" } else { "linux" },
         can_type: system::can_type(),
+        globe_key_busy,
         shortcut_error: state.shortcut_error.lock().unwrap().clone(),
         version: app.package_info().version.to_string(),
     }
@@ -52,6 +55,9 @@ pub fn save_settings(app: AppHandle, state: State<AppState>, settings: Settings)
             let _ = shortcuts::register(&app);
             return Err(message);
         }
+    }
+    if previous.hold_key != settings.hold_key {
+        holdkey::set(settings.hold_key);
     }
     tray::refresh(&app);
     let _ = app.emit("settings", &settings);
@@ -113,6 +119,7 @@ pub fn ask_permission(app: AppHandle, which: String) {
     let url = match (which.as_str(), cfg!(target_os = "macos")) {
         ("typing", true) => "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
         ("microphone", true) => "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
+        ("keyboard", true) => "x-apple.systempreferences:com.apple.Keyboard-Settings.extension",
         ("microphone", false) => "ms-settings:privacy-microphone",
         _ => return,
     };

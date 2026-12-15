@@ -14,6 +14,29 @@ export interface AppStyle {
   style: Style;
 }
 
+export type HoldKey = 'fn' | 'rightOption' | 'rightCommand' | 'rightControl' | 'rightAlt' | 'off';
+
+/** The single keys that can be held to talk, as they are printed on each platform's keyboards. */
+export const HOLD_KEYS: Record<'macos' | 'windows', { code: HoldKey; label: string }[]> = {
+  macos: [
+    { code: 'fn', label: 'Fn' },
+    { code: 'rightOption', label: 'Right Option' },
+    { code: 'rightCommand', label: 'Right Command' },
+    { code: 'off', label: 'Off' },
+  ],
+  windows: [
+    { code: 'rightControl', label: 'Right Ctrl' },
+    { code: 'rightAlt', label: 'Right Alt' },
+    { code: 'off', label: 'Off' },
+  ],
+};
+
+export function holdKeyLabel(key: HoldKey, platform: string): string | null {
+  if (key === 'off') return null;
+  const all = [...HOLD_KEYS.macos, ...HOLD_KEYS.windows];
+  return platform === 'linux' ? null : (all.find((k) => k.code === key)?.label ?? null);
+}
+
 export interface Settings {
   onboarded: boolean;
   provider: string;
@@ -24,6 +47,7 @@ export interface Settings {
   snippets: Snippet[];
   appStyles: AppStyle[];
   stylesByApp: boolean;
+  holdKey: HoldKey;
   dictateShortcut: string;
   commandShortcut: string;
   readShortcut: string;
@@ -48,6 +72,8 @@ export interface View {
   providers: Provider[];
   platform: 'macos' | 'windows' | 'linux';
   canType: boolean;
+  /** On a Mac, Fn also opens the emoji picker or switches input source. */
+  globeKeyBusy: boolean;
   shortcutError: string | null;
   version: string;
 }
@@ -90,7 +116,7 @@ export const api = {
   deleteEntry: (id: number) => invoke<void>('delete_entry', { id }),
   clearHistory: () => invoke<void>('clear_history'),
   copy: (text: string) => invoke<void>('copy_text', { text }),
-  askPermission: (which: 'typing' | 'microphone') => invoke<void>('ask_permission', { which }),
+  askPermission: (which: 'typing' | 'microphone' | 'keyboard') => invoke<void>('ask_permission', { which }),
   transcribeNote: (path: string) => invoke<Entry>('transcribe_note', { path }),
   readText: (text: string) => invoke<void>('read_text', { text }),
   stopReading: () => invoke<void>('stop_reading'),

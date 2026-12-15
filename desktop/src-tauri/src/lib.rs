@@ -2,6 +2,7 @@ mod audio;
 mod commands;
 mod flow;
 mod history;
+mod holdkey;
 mod player;
 mod secrets;
 mod settings;
@@ -35,6 +36,7 @@ pub fn run() {
             }
             tray::create(app.handle())?;
             let shortcut_failed = shortcuts::register(app.handle()).is_err();
+            holdkey::start(app.handle(), app.state::<AppState>().settings().hold_key);
             if shortcut_failed || !app.state::<AppState>().settings().onboarded {
                 window::show_main(app.handle());
             }

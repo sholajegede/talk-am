@@ -3,7 +3,7 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import { api } from '../api';
 import { KeyField } from '../components/key-field';
 import { ModelSettings } from '../components/model-settings';
-import { Keycaps } from '../components/ui';
+import { TalkKeys } from '../components/ui';
 import { useApp } from '../context';
 
 type Step = 'welcome' | 'plotweaver' | 'model' | 'typing' | 'try';
@@ -99,7 +99,7 @@ export function Onboarding() {
       {step === 'try' && (
         <section className="ob">
           <h1>
-            Hold <Keycaps shortcut={settings.dictateShortcut} platform={platform} size="lg" /> and talk.
+            Hold <TalkKeys settings={settings} platform={platform} size="lg" /> and talk.
           </h1>
           <p className="ob-lede">Click the box, hold the keys, say something the way you'd say it to a friend, then let go.</p>
           <textarea className="ob-try" rows={4} autoFocus placeholder="Your words appear here" />

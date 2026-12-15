@@ -1,6 +1,15 @@
+import { holdKeyLabel, type Settings } from '../api';
 import { keycaps } from '../keys';
 
-export function Keycaps({ shortcut, platform, size = 'md' }: { shortcut: string; platform: string; size?: 'md' | 'lg' }) {
+export function Keycaps({
+  shortcut,
+  platform,
+  size = 'md',
+}: {
+  shortcut: string;
+  platform: string;
+  size?: 'md' | 'lg';
+}) {
   return (
     <span className={`keycaps ${size}`} aria-label={shortcut.replaceAll('+', ' ')}>
       {keycaps(shortcut, platform).map((key, i) => (
@@ -12,9 +21,43 @@ export function Keycaps({ shortcut, platform, size = 'md' }: { shortcut: string;
   );
 }
 
-export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (value: boolean) => void; label: string }) {
+/** The keys to hold to talk: the single hold key when one is set, otherwise the shortcut. */
+export function TalkKeys({
+  settings,
+  platform,
+  size = 'md',
+}: {
+  settings: Settings;
+  platform: string;
+  size?: 'md' | 'lg';
+}) {
+  const single = holdKeyLabel(settings.holdKey, platform);
+  if (!single) return <Keycaps shortcut={settings.dictateShortcut} platform={platform} size={size} />;
   return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} className="toggle" onClick={() => onChange(!checked)}>
+    <span className={`keycaps ${size}`} aria-label={single}>
+      <kbd className="wide">{single}</kbd>
+    </span>
+  );
+}
+
+export function Toggle({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      className="toggle"
+      onClick={() => onChange(!checked)}
+    >
       <span />
     </button>
   );
@@ -29,7 +72,15 @@ export function PageHead({ title, children }: { title: string; children?: React.
   );
 }
 
-export function Row({ title, detail, children }: { title: string; detail?: React.ReactNode; children: React.ReactNode }) {
+export function Row({
+  title,
+  detail,
+  children,
+}: {
+  title: string;
+  detail?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <div className="row">
       <div className="row-text">

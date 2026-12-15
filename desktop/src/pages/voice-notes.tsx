@@ -42,6 +42,10 @@ export function VoiceNotes() {
   }, []);
 
   useEffect(() => {
+    void api.history('').then((all) => setNotes(all.filter((entry) => entry.kind === 'voicenote')));
+  }, []);
+
+  useEffect(() => {
     const unlisten = getCurrentWebview().onDragDropEvent((event) => {
       if (event.payload.type === 'over' || event.payload.type === 'enter') setOver(true);
       else if (event.payload.type === 'leave') setOver(false);

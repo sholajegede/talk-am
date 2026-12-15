@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Keycaps } from './components/ui';
+import { Keycaps, TalkKeys } from './components/ui';
 import { useApp } from './context';
 import { Dictionary } from './pages/dictionary';
 import { History } from './pages/history';
@@ -44,7 +44,7 @@ export function App() {
         </nav>
         <div className="sidebar-foot">
           <p>Hold to talk</p>
-          <Keycaps shortcut={view.settings.dictateShortcut} platform={view.platform} />
+          <TalkKeys settings={view.settings} platform={view.platform} />
           <p>Command</p>
           <Keycaps shortcut={view.settings.commandShortcut} platform={view.platform} />
           <p>Read aloud</p>
