@@ -9,9 +9,11 @@ import { SettingsPage } from './pages/settings';
 import { Snippets } from './pages/snippets';
 import { Styles } from './pages/styles';
 import { VoiceNotes } from './pages/voice-notes';
+import { Write } from './pages/write';
 
 const PAGES = [
   { id: 'home', label: 'Home' },
+  { id: 'write', label: 'Write' },
   { id: 'history', label: 'History' },
   { id: 'notes', label: 'Voice notes' },
   { id: 'dictionary', label: 'Dictionary' },
@@ -54,6 +56,7 @@ export function App() {
       <main className="page">
         <div className="drag" data-tauri-drag-region />
         {page === 'home' && <Home go={setPage} />}
+        {page === 'write' && <Write />}
         {page === 'history' && <History />}
         {page === 'notes' && <VoiceNotes />}
         {page === 'dictionary' && <Dictionary />}

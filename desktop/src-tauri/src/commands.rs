@@ -1,10 +1,11 @@
+use crate::documents::{DocKind, Document, WriteTarget};
 use crate::history::{count_words, now_ms, Entry, Kind, Stats};
 use crate::secrets;
 use crate::settings::Settings;
 use crate::state::AppState;
-use crate::{holdkey, shortcuts, system, tray};
+use crate::{flow, holdkey, shortcuts, system, tray};
 use serde::Serialize;
-use talkam_core::{dictate, list_models, DictationInput, Model, Plotweaver, Provider, Style, PROVIDERS};
+use talkam_core::{dictate, list_models, DictationInput, Model, Plotweaver, Provider, Style, WriteIn, PROVIDERS};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 #[derive(Serialize)]
@@ -195,4 +196,46 @@ pub fn read_text(app: AppHandle, text: String) -> Result<(), String> {
 #[tauri::command]
 pub fn stop_reading(app: AppHandle) {
     crate::flow::stop_reading(&app);
+}
+
+#[tauri::command]
+pub fn documents(state: State<AppState>) -> Vec<Document> {
+    state.documents.lock().unwrap().list()
+}
+
+#[tauri::command]
+pub fn create_document(state: State<AppState>, kind: DocKind, write_in: WriteIn) -> Result<Document, String> {
+    let document = state.documents.lock().unwrap().create(kind, write_in);
+    state.save_documents()?;
+    Ok(document)
+}
+
+#[tauri::command]
+pub fn save_document(state: State<AppState>, document: Document) -> Result<Document, String> {
+    let saved = state.documents.lock().unwrap().update(document).ok_or("This document was deleted.")?;
+    state.save_documents()?;
+    Ok(saved)
+}
+
+#[tauri::command]
+pub fn delete_document(state: State<AppState>, id: u64) -> Result<(), String> {
+    state.documents.lock().unwrap().delete(id);
+    state.save_documents()
+}
+
+/// Tells the app which document is open, so speech while the window is in front goes into it.
+#[tauri::command]
+pub fn set_write_target(state: State<AppState>, target: Option<WriteTarget>) {
+    *state.write_target.lock().unwrap() = target;
+}
+
+#[tauri::command]
+pub fn write_talk(app: AppHandle) -> Result<(), String> {
+    flow::write_talk(&app)
+}
+
+/// Saves a document as a text or Markdown file where the person chose.
+#[tauri::command]
+pub fn export_document(path: String, text: String) -> Result<(), String> {
+    std::fs::write(&path, text).map_err(|e| format!("Could not save the file: {e}"))
 }

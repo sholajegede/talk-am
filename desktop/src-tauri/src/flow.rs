@@ -1,5 +1,6 @@
 //! What happens between pressing a shortcut and the text appearing, or the voice reading.
 
+use crate::documents::WriteTarget;
 use crate::history::{count_words, now_ms, Entry, Kind};
 use crate::secrets;
 use crate::state::{AppState, Live, Mode, Session};
@@ -19,6 +20,8 @@ const PUMP_EVERY: Duration = Duration::from_millis(50);
 const OVERLAY_BOTTOM_GAP: f64 = 72.0;
 /// How long to wait for the live transcript after letting go before transcribing the recording instead.
 const LIVE_WAIT: Duration = Duration::from_secs(10);
+/// The Write space takes long dictation; ten minutes of audio stays under Plotweaver's 25 MB limit.
+const WRITE_MAX_SECONDS: u64 = 600;
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -79,28 +82,11 @@ pub fn pressed(app: &AppHandle, mode: Mode) {
         return read_pressed(app);
     }
     let state = app.state::<AppState>();
-    let mut session = state.session.lock().unwrap();
+    let session = state.session.lock().unwrap();
     match &*session {
         Session::Idle => {
-            if !system::can_type() {
-                drop(session);
-                system::ask_to_type();
-                fail(app, mode, "Allow Talk Am under Accessibility in System Settings, then try again.".into());
-                return;
-            }
-            let app_name = system::front_app();
-            if let Err(message) = state.recorder.start() {
-                drop(session);
-                fail(app, mode, message);
-                return;
-            }
-            let id = state.next_id();
-            *session = Session::Recording { mode, started: Instant::now(), hands_free: false, app: app_name, id };
             drop(session);
-            start_live(app);
-            emit(app, "listening", mode, false, None);
-            show_overlay(app);
-            pump(app.clone(), id);
+            start(app, mode, false, if mode == Mode::Dictate { writing_here(app) } else { None });
         }
         Session::Recording { hands_free: true, mode: current, .. } if *current == mode => {
             drop(session);
@@ -108,6 +94,58 @@ pub fn pressed(app: &AppHandle, mode: Mode) {
         }
         _ => {}
     }
+}
+
+/// The Write space's open document, when the Talk Am window is the one in front.
+fn writing_here(app: &AppHandle) -> Option<WriteTarget> {
+    let focused = app.get_webview_window("main").and_then(|w| w.is_focused().ok()).unwrap_or(false);
+    if !focused {
+        return None;
+    }
+    *app.state::<AppState>().write_target.lock().unwrap()
+}
+
+/// The Talk button in the Write space: starts listening hands-free, or finishes.
+pub fn write_talk(app: &AppHandle) -> Result<(), String> {
+    let state = app.state::<AppState>();
+    let session = state.session.lock().unwrap();
+    match &*session {
+        Session::Idle => {
+            drop(session);
+            let target = (*state.write_target.lock().unwrap()).ok_or("Open a document first.")?;
+            start(app, Mode::Dictate, true, Some(target));
+        }
+        Session::Recording { target: Some(_), .. } => {
+            drop(session);
+            finish(app);
+        }
+        _ => return Err("Talk Am is busy with another dictation.".into()),
+    }
+    Ok(())
+}
+
+fn start(app: &AppHandle, mode: Mode, hands_free: bool, target: Option<WriteTarget>) {
+    let state = app.state::<AppState>();
+    if target.is_none() && !system::can_type() {
+        system::ask_to_type();
+        fail(app, mode, "Allow Talk Am under Accessibility in System Settings, then try again.".into());
+        return;
+    }
+    let app_name = if target.is_some() { Some("Write".to_owned()) } else { system::front_app() };
+    if let Err(message) = state.recorder.start() {
+        fail(app, mode, message);
+        return;
+    }
+    let id = state.next_id();
+    *state.session.lock().unwrap() =
+        Session::Recording { mode, started: Instant::now(), hands_free, app: app_name, id, target };
+    start_live(app);
+    emit(app, "listening", mode, hands_free, None);
+    if target.is_some() {
+        let _ = app.emit_to("main", "write-status", "listening");
+    }
+    show_overlay(app);
+    pump(app.clone(), id, if target.is_some() { WRITE_MAX_SECONDS } else { crate::audio::MAX_SECONDS });
 }
 
 pub fn released(app: &AppHandle, mode: Mode) {
@@ -133,7 +171,7 @@ pub fn cancel(app: &AppHandle) {
     let state = app.state::<AppState>();
     let mode = {
         let mut session = state.session.lock().unwrap();
-        let Session::Recording { mode, hands_free: false, .. } = &*session else { return };
+        let Session::Recording { mode, hands_free: false, target: None, .. } = &*session else { return };
         let mode = *mode;
         *session = Session::Idle;
         mode
@@ -167,7 +205,7 @@ fn start_live(app: &AppHandle) {
 
 /// While this recording lasts: sends the level to the overlay, feeds new audio to the live
 /// transcription, and stops the recording at the time limit.
-fn pump(app: AppHandle, id: u64) {
+fn pump(app: AppHandle, id: u64, max_seconds: u64) {
     tauri::async_runtime::spawn(async move {
         let started = Instant::now();
         let mut sent = 0usize;
@@ -186,7 +224,7 @@ fn pump(app: AppHandle, id: u64) {
                     state.live.lock().unwrap().take();
                 }
             }
-            if started.elapsed() >= Duration::from_secs(crate::audio::MAX_SECONDS) {
+            if started.elapsed() >= Duration::from_secs(max_seconds) {
                 finish(&app);
                 break;
             }
@@ -196,10 +234,10 @@ fn pump(app: AppHandle, id: u64) {
 
 pub fn finish(app: &AppHandle) {
     let state = app.state::<AppState>();
-    let (mode, started, app_name) = {
+    let (mode, started, app_name, target) = {
         let mut session = state.session.lock().unwrap();
         match std::mem::replace(&mut *session, Session::Working) {
-            Session::Recording { mode, started, app, .. } => (mode, started, app),
+            Session::Recording { mode, started, app, target, .. } => (mode, started, app, target),
             other => {
                 *session = other;
                 return;
@@ -215,10 +253,16 @@ pub fn finish(app: &AppHandle) {
         }
         *state.session.lock().unwrap() = Session::Idle;
         emit(app, "idle", mode, false, None);
+        if target.is_some() {
+            let _ = app.emit_to("main", "write-status", "idle");
+        }
         hide_overlay(app);
         return;
     }
     emit(app, "writing", mode, false, None);
+    if target.is_some() {
+        let _ = app.emit_to("main", "write-status", "writing");
+    }
 
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
@@ -232,9 +276,16 @@ pub fn finish(app: &AppHandle) {
             }
             None => None,
         };
-        let result = write(&app, mode, encode_wav(&samples), heard, app_name, started.elapsed().as_secs_f64()).await;
+        let seconds = started.elapsed().as_secs_f64();
+        let result = match target {
+            Some(target) => write_document(&app, target, encode_wav(&samples), heard, seconds).await,
+            None => write(&app, mode, encode_wav(&samples), heard, app_name, seconds).await,
+        };
         let state = app.state::<AppState>();
         *state.session.lock().unwrap() = Session::Idle;
+        if target.is_some() {
+            let _ = app.emit_to("main", "write-status", if result.is_ok() { "idle" } else { "error" });
+        }
         match result {
             Ok(()) => {
                 emit(&app, "idle", mode, false, None);
@@ -297,6 +348,44 @@ async fn write(
         .map_err(|_| "Could not type the text.".to_string())??;
 
     save(app, Entry { id: 0, at: now_ms(), kind, words: count_words(&text), text, heard: said, languages, app: app_name, seconds });
+    Ok(())
+}
+
+/// Writes speech into the document open in the Write space, in that document's style and language.
+async fn write_document(
+    app: &AppHandle,
+    target: WriteTarget,
+    wav: Vec<u8>,
+    heard: Option<Transcript>,
+    seconds: f64,
+) -> Result<(), String> {
+    let settings = app.state::<AppState>().settings();
+    let plotweaver = plotweaver()?;
+    let input = DictationInput {
+        wav,
+        heard,
+        write_in: target.write_in,
+        words: settings.words.clone(),
+        snippets: settings.snippets.clone(),
+        style: target.kind.style(),
+    };
+    let result = dictate(input, &plotweaver, &model(&settings)).await.map_err(|e| e.to_string())?;
+    let _ = app.emit_to("main", "write-text", &result.text);
+    let kind = if result.snippet.is_some() { Kind::Snippet } else { Kind::Dictation };
+    save(
+        app,
+        Entry {
+            id: 0,
+            at: now_ms(),
+            kind,
+            words: count_words(&result.text),
+            text: result.text,
+            heard: result.heard,
+            languages: result.languages,
+            app: Some("Write".into()),
+            seconds,
+        },
+    );
     Ok(())
 }
 

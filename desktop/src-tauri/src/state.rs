@@ -1,4 +1,5 @@
 use crate::audio::Recorder;
+use crate::documents::{Documents, WriteTarget};
 use crate::history::History;
 use crate::player::Player;
 use crate::settings::{self, Settings};
@@ -18,7 +19,15 @@ pub enum Mode {
 
 pub enum Session {
     Idle,
-    Recording { mode: Mode, started: Instant, hands_free: bool, app: Option<String>, id: u64 },
+    Recording {
+        mode: Mode,
+        started: Instant,
+        hands_free: bool,
+        app: Option<String>,
+        id: u64,
+        /// Set when the words go into a document in the Write space instead of the app in front.
+        target: Option<WriteTarget>,
+    },
     Working,
     Reading { id: u64 },
 }
@@ -32,6 +41,9 @@ pub struct Live {
 pub struct AppState {
     pub settings: Mutex<Settings>,
     pub history: Mutex<History>,
+    pub documents: Mutex<Documents>,
+    /// The kind and language of the document open in the Write space, if any.
+    pub write_target: Mutex<Option<WriteTarget>>,
     pub session: Mutex<Session>,
     pub recorder: Recorder,
     pub player: Player,
@@ -41,15 +53,19 @@ pub struct AppState {
     pub shortcut_error: Mutex<Option<String>>,
     settings_path: PathBuf,
     history_path: PathBuf,
+    documents_path: PathBuf,
 }
 
 impl AppState {
     pub fn load(dir: PathBuf) -> Self {
         let settings_path = dir.join("settings.json");
         let history_path = dir.join("history.json");
+        let documents_path = dir.join("documents.json");
         Self {
             settings: Mutex::new(settings::load(&settings_path)),
             history: Mutex::new(settings::load(&history_path)),
+            documents: Mutex::new(settings::load(&documents_path)),
+            write_target: Mutex::new(None),
             session: Mutex::new(Session::Idle),
             recorder: Recorder::new(),
             player: Player::new(),
@@ -58,6 +74,7 @@ impl AppState {
             shortcut_error: Mutex::new(None),
             settings_path,
             history_path,
+            documents_path,
         }
     }
 
@@ -75,6 +92,11 @@ impl AppState {
         settings::save(&self.settings_path, &value).map_err(|e| format!("Could not save settings: {e}"))?;
         *self.settings.lock().unwrap() = value;
         Ok(())
+    }
+
+    pub fn save_documents(&self) -> Result<(), String> {
+        let documents = self.documents.lock().unwrap();
+        settings::save(&self.documents_path, &*documents).map_err(|e| format!("Could not save your writing: {e}"))
     }
 
     pub fn save_history(&self) {

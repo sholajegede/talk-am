@@ -99,6 +99,20 @@ export interface Stats {
   languages: [string, number][];
 }
 
+export type DocKind = 'journal' | 'draft' | 'notes' | 'letter';
+
+export interface Doc {
+  id: number;
+  kind: DocKind;
+  title: string;
+  body: string;
+  writeIn: WriteIn;
+  created: number;
+  updated: number;
+}
+
+export type WriteStatus = 'idle' | 'listening' | 'writing' | 'error';
+
 export interface Status {
   state: 'idle' | 'listening' | 'writing' | 'reading' | 'error';
   mode: 'dictate' | 'command' | 'read';
@@ -120,6 +134,13 @@ export const api = {
   transcribeNote: (path: string) => invoke<Entry>('transcribe_note', { path }),
   readText: (text: string) => invoke<void>('read_text', { text }),
   stopReading: () => invoke<void>('stop_reading'),
+  documents: () => invoke<Doc[]>('documents'),
+  createDocument: (kind: DocKind, writeIn: WriteIn) => invoke<Doc>('create_document', { kind, writeIn }),
+  saveDocument: (document: Doc) => invoke<Doc>('save_document', { document }),
+  deleteDocument: (id: number) => invoke<void>('delete_document', { id }),
+  setWriteTarget: (target: { kind: DocKind; writeIn: WriteIn } | null) => invoke<void>('set_write_target', { target }),
+  writeTalk: () => invoke<void>('write_talk'),
+  exportDocument: (path: string, text: string) => invoke<void>('export_document', { path, text }),
 };
 
 export const LANGUAGES: { code: Language; label: string }[] = [

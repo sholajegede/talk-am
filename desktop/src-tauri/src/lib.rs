@@ -1,5 +1,6 @@
 mod audio;
 mod commands;
+mod documents;
 mod flow;
 mod history;
 mod holdkey;
@@ -52,6 +53,13 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::get_view,
+            commands::documents,
+            commands::create_document,
+            commands::save_document,
+            commands::delete_document,
+            commands::set_write_target,
+            commands::write_talk,
+            commands::export_document,
             commands::save_settings,
             commands::set_key,
             commands::models,
