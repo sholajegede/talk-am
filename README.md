@@ -14,6 +14,9 @@ It is free and open source. You bring your own keys, so there is no account, no 
 - **Write it in any of five languages.** Keep your mix as you spoke it, or get the message fully in English, Pidgin, Yorùbá, Hausa or Igbo. Plotweaver does the translation.
 - **Command mode.** Select text, hold <kbd>⌥ Option</kbd> <kbd>Shift</kbd> <kbd>Space</kbd> and say what to do: "make am formal", "shorten this", "translate to Hausa". With nothing selected, it writes what you ask for.
 - **Styles per app.** Casual in WhatsApp and Slack, complete sentences in Mail and Notion, exact words in VS Code and the terminal. Choose your own style for any app.
+- **Read aloud.** Select any text and press <kbd>⌥ Option</kbd> <kbd>Shift</kbd> <kbd>R</kbd> (<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd> on Windows) to hear it in English, Pidgin, Yorùbá, Hausa or Igbo. Plotweaver translates it first when it is written in another language, then reads it in a native voice.
+- **Voice notes.** Drop in a voice note someone sent you, WhatsApp's `.opus` files included, and get it as text in the language you choose.
+- **Live words.** Your words appear above the listening pill while you talk, from Plotweaver's streaming transcription. If the stream drops, the recording is transcribed in one go instead.
 - **Dictionary and snippets.** Names and brands you say often are passed to Plotweaver and spelled your way. Say a snippet's trigger on its own and its saved text is typed, with no model involved.
 - **History and stats, on your computer.** Every dictation is searchable. The home screen shows the words you have dictated, the time you have saved and the languages you mix.
 
@@ -35,6 +38,10 @@ Download the latest release from the [releases page](https://github.com/sholajeg
 The builds are not signed yet. The first time you open Talk Am on a Mac, right-click it in Applications and choose **Open**. On Windows, if SmartScreen appears, choose **More info**, then **Run anyway**.
 
 On a Mac, Talk Am asks for two permissions: the **microphone**, and **Accessibility**, which lets it type into other apps and read the text you select for command mode.
+
+### In Chrome
+
+On a computer where you can't install apps, such as a work laptop, a Chromebook or Linux, use the [Chrome extension](extension) instead. It types into any website with the same shortcuts, languages, command mode and read aloud, and keeps your keys in the browser.
 
 ## Build it yourself
 
@@ -58,15 +65,18 @@ npm run tauri dev
 6. For Pidgin, Yorùbá, Hausa or Igbo, Plotweaver translates the clean English into that language.
 7. The text is pasted at your cursor and your clipboard is put back as it was.
 
-The prompts live in [`web/lib/prompts.json`](web/lib/prompts.json) and are shared by the desktop app and the website, so both write the same way.
+With live words on, steps 1 and 2 run together: the audio streams to Plotweaver's `/v1/transcriptions/stream` while you talk, and the transcript is ready the moment you let go.
+
+The prompts live in [`web/lib/prompts.json`](web/lib/prompts.json) and are shared by the desktop app, the Chrome extension and the website, so all three write the same way.
 
 ## What is in this repo
 
 | Folder | What it is |
 | --- | --- |
-| [`desktop/core`](desktop/core) | The dictation engine in Rust: Plotweaver, the model providers, the prompts, snippets and styles. Tested against mock servers. |
+| [`desktop/core`](desktop/core) | The dictation engine in Rust: Plotweaver transcription (batch and live), translation and speech, the model providers, the prompts, snippets and styles. Tested against mock servers. |
 | [`desktop/src-tauri`](desktop/src-tauri) | The Tauri app: microphone, shortcuts, typing at the cursor, the keychain, history and the menu bar. |
 | [`desktop/src`](desktop/src) | The app's interface and the small listening pill that shows while you talk. |
+| [`extension`](extension) | The Chrome extension: the same engine in TypeScript, typing into any website. |
 | [`web`](web) | The website, with a free demo that runs on the site's own keys under a rate limit. |
 
 ## Run the website
@@ -85,6 +95,7 @@ Add a Plotweaver key and an Anthropic key to `.env.local`. The demo allows 8 tri
 ```bash
 cd desktop && cargo test --workspace
 cd web && npm test
+cd extension && npm test
 ```
 
 ## License
