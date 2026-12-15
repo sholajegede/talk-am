@@ -45,6 +45,27 @@ jobs:
           projectPath: desktop
           tagName: ${{ github.ref_name }}
           releaseName: Talk Am ${{ github.ref_name }}
-          releaseBody: Download the .dmg for your Mac (aarch64 for Apple silicon, x64 for Intel) or the .exe installer for Windows.
+          releaseBody: Download the .dmg for your Mac (aarch64 for Apple silicon, x64 for Intel), the .exe installer for Windows, or talk-am-chrome.zip for the Chrome extension.
           releaseDraft: true
           args: ${{ matrix.args }}
+
+  extension:
+    needs: release
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - run: npm ci
+      - run: npm run pack
+      - run: gh release upload ${{ github.ref_name }} talk-am-chrome.zip --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
