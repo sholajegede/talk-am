@@ -5,6 +5,11 @@ import { useState } from 'react';
 
 const SCREENS = [
   { id: 'home', label: 'Home', caption: 'The words you have dictated, the time you have saved and the languages you mix.' },
+  {
+    id: 'write',
+    label: 'Write',
+    caption: 'Journal entries, drafts, notes and letters, talked out for up to ten minutes at a time and kept on your computer.',
+  },
   { id: 'history', label: 'History', caption: 'Every dictation and command, searchable, kept only on your computer.' },
   {
     id: 'notes',

@@ -1,4 +1,5 @@
 import { DemoMount } from '@/components/demo-mount';
+import { Audiences } from '@/components/landing/audiences';
 import { Playback } from '@/components/landing/playback';
 import { Steps } from '@/components/landing/steps';
 import { Tour } from '@/components/landing/tour';
@@ -101,6 +102,7 @@ export default function Page() {
           Talk <span className="am">Am</span>
         </a>
         <nav className="nav-links">
+          <a href="#who">Who it&apos;s for</a>
           <a href="#how">How it works</a>
           <a href="#app">The app</a>
           <a href="#keys">Your keys</a>
@@ -130,8 +132,8 @@ export default function Page() {
           you <Wave /> talk.
         </h1>
         <p className="hero-sub">
-          Hold one key and talk. Voice typing for Mac that understands English, Pidgin, <span lang="yo">Yorùbá</span>, Hausa and
-          Igbo in the same sentence.
+          Speak in your language and get it written properly. English, Pidgin, <span lang="yo">Yorùbá</span>, Hausa
+          and Igbo, even mixed in one sentence, with every tone mark right.
         </p>
         <div className="hero-cta">
           <a className="button" href={MAC_DMG}>
@@ -164,6 +166,15 @@ export default function Page() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="block" id="who">
+        <h2>
+          Most of us speak our language better than we can type it.
+          <br />
+          Talk Am writes it for you.
+        </h2>
+        <Audiences />
       </section>
 
       <section className="block" id="how">
