@@ -1,0 +1,111 @@
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: 'Outfit', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+#root {
+  display: grid;
+  place-items: center;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 364px;
+  height: 52px;
+  padding: 0 20px 0 18px;
+  border-radius: 999px;
+  background: #0a1c1f;
+  color: #c5ff00;
+  box-shadow: 0 0 0 1px #ffffff1a inset;
+  animation: rise 160ms ease-out;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(8px) scale(0.96);
+    opacity: 0;
+  }
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff5a36;
+  animation: blink 1s ease-in-out infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.bars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 30px;
+}
+
+.bars i {
+  width: 3px;
+  border-radius: 2px;
+  background: #c5ff00;
+  transition: height 60ms linear;
+}
+
+.label {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #c5ff0040;
+  border-top-color: #c5ff00;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pill.error {
+  height: auto;
+  min-height: 52px;
+  padding: 10px 20px;
+  color: #f2f4f0;
+  border-radius: 22px;
+}
+
+.message {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
