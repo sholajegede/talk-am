@@ -9,6 +9,14 @@ pub enum Style {
     Technical,
     #[default]
     Plain,
+    /// For the Write space: a journal entry, kept in the speaker's own words.
+    Journal,
+    /// For the Write space: a draft of a book, story, poem or article.
+    Draft,
+    /// For the Write space: lesson, sermon or meeting notes, with headings and points.
+    Notes,
+    /// For the Write space: a letter to someone.
+    Letter,
 }
 
 impl Style {
@@ -19,6 +27,10 @@ impl Style {
             Style::Polished => Some(&styles.polished),
             Style::Technical => Some(&styles.technical),
             Style::Plain => None,
+            Style::Journal => Some(&styles.journal),
+            Style::Draft => Some(&styles.draft),
+            Style::Notes => Some(&styles.notes),
+            Style::Letter => Some(&styles.letter),
         }
     }
 }

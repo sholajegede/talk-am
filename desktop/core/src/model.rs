@@ -2,7 +2,8 @@ use crate::{Error, Result};
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
-const MAX_TOKENS: u32 = 2000;
+/// Enough for ten minutes of speech written out, for the Write space.
+const MAX_TOKENS: u32 = 4000;
 const ANTHROPIC_VERSION: &str = "2023-06-01";
 
 /// A provider the person can bring their own key for.

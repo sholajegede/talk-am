@@ -21,6 +21,10 @@ pub struct Styles {
     pub casual: String,
     pub polished: String,
     pub technical: String,
+    pub journal: String,
+    pub draft: String,
+    pub notes: String,
+    pub letter: String,
 }
 
 pub fn prompts() -> &'static Prompts {
