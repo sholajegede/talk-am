@@ -4,6 +4,8 @@ Voice typing for Mac and Windows that understands the way Nigerians actually tal
 
 ![How Talk Am works](docs/architecture.png)
 
+![Talk Am: the home screen, the Write space, history and voice notes](docs/screens.png)
+
 Most dictation tools pick one language for each recording, so a sentence that switches from Pidgin to English to Yorùbá loses words or comes out wrong. Talk Am sends your voice to [Plotweaver](https://plotweaver.app), whose speech recognition is built for English, Nigerian Pidgin, Yorùbá, Hausa and Igbo and reports every language it heard. A language model of your choice then writes the message you meant: no "ehm", no false starts, and when you correct yourself ("Tuesday, no, Wednesday") only the correction stays.
 
 Try it at [talk-am.sholajegede.com](https://talk-am.sholajegede.com). It is free and open source. You bring your own keys, so there is no account, no subscription and no Talk Am server between you and the providers.
@@ -34,9 +36,11 @@ Keys go into the system keychain and are only read by the app's Rust side when i
 
 ## Install
 
-Download [`Talk-Am-mac.dmg`](https://github.com/sholajegede/talk-am/releases/latest/download/Talk-Am-mac.dmg), which runs on Apple silicon and Intel Macs with macOS 11 or later. A Windows installer is coming.
+Download [`Talk-Am-mac.dmg`](https://github.com/sholajegede/talk-am/releases/latest/download/Talk-Am-mac.dmg), which runs on Apple silicon and Intel Macs with macOS 11 or later, or [`Talk-Am-windows-setup.exe`](https://github.com/sholajegede/talk-am/releases/latest/download/Talk-Am-windows-setup.exe) for 64-bit Windows 10 and 11.
 
 The app is not signed by Apple yet, so macOS stops it the first time you open it. Open **System Settings**, go to **Privacy & Security**, and click **Open Anyway** next to Talk Am. You only do this once.
+
+On Windows, if you see "Windows protected your PC", click **More info**, then **Run anyway**.
 
 On a Mac, Talk Am asks for two permissions: the **microphone**, and **Accessibility**, which lets it type into other apps, read the text you select for command mode and notice when you hold Fn. If pressing Fn opens the emoji picker, set **Press 🌐 key to** to **Do Nothing** in Keyboard settings; Talk Am shows a link to it.
 
