@@ -7,7 +7,7 @@ import { Tour } from '@/components/landing/tour';
 const GITHUB = 'https://github.com/sholajegede/talk-am';
 const MAC_DMG = '/download/mac';
 /** Turn on once a release carries the Windows installer. */
-const WINDOWS_READY = false;
+const WINDOWS_READY = true;
 const WINDOWS_EXE = '/download/windows';
 
 const LANGUAGES = [
@@ -78,8 +78,8 @@ const FAQ = [
     a: 'On a Mac, hold Fn, or tap it once to talk hands-free. On Windows, hold the right Ctrl key. Option and Space, or Ctrl, Shift and Space on Windows, work too, and you can change all of them in Settings.',
   },
   {
-    q: 'Does it work on my Mac?',
-    a: 'Yes, on any Mac with macOS 11 or later, Apple silicon or Intel. A Windows version for Windows 10 and 11 is coming.',
+    q: 'Does it work on my computer?',
+    a: 'Yes, on any Mac with macOS 11 or later, Apple silicon or Intel, and on 64-bit Windows 10 and 11.',
   },
 ];
 
@@ -248,7 +248,8 @@ export default function Page() {
         </div>
         <p className="first-open">
           Talk Am isn&apos;t signed by Apple yet, so the first time you open it, macOS stops it. Open System Settings,
-          go to Privacy &amp; Security, and click Open Anyway next to Talk Am. You only do this once.
+          go to Privacy &amp; Security, and click Open Anyway next to Talk Am. You only do this once. On Windows, if you see
+          &ldquo;Windows protected your PC&rdquo;, click More info, then Run anyway.
         </p>
       </section>
 
