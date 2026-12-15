@@ -1,0 +1,20 @@
+{
+  "name": "talk-am-extension",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs",
+    "test": "vitest run",
+    "pack": "npm run build && cd dist && zip -qr ../talk-am-chrome.zip ."
+  },
+  "devDependencies": {
+    "@fontsource/bricolage-grotesque": "^5.3.2",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/outfit": "^5.3.1",
+    "@types/chrome": "^0.3.10",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

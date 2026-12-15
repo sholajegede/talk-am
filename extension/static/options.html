@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Talk Am settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="head">
+        <img src="icons/128.png" width="56" height="56" alt="" />
+        <div>
+          <h1>Talk Am for Chrome</h1>
+          <p>
+            Voice typing in any website, in English, Pidgin, <span lang="yo">Yorùbá</span>, Hausa and Igbo, even mixed
+            in one sentence. Your keys stay in this browser and your voice goes straight to the services you pick.
+          </p>
+        </div>
+      </header>
+
+      <section class="group" id="shortcuts">
+        <h2>How to use it</h2>
+      </section>
+
+      <section class="group">
+        <h2>Microphone</h2>
+        <div class="row">
+          <p class="row-detail" id="mic-status">Talk Am only listens while you hold or tap the shortcut.</p>
+          <button class="button" id="mic-allow" type="button">Allow microphone</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2>Plotweaver</h2>
+        <p class="row-detail">
+          Hears English, Pidgin, <span lang="yo">Yorùbá</span>, Hausa and Igbo, even mixed in one sentence, and
+          translates between them.
+          <a href="https://plotweaver.app" target="_blank" rel="noreferrer">Get a key at plotweaver.app</a>
+        </p>
+        <div id="plotweaver-key"></div>
+      </section>
+
+      <section class="group">
+        <h2>Writing model</h2>
+        <p class="row-detail">
+          Turns what you said into clean text and runs command mode. Bring a key from any of these.
+        </p>
+        <div class="segmented" id="providers" role="radiogroup" aria-label="Writing model"></div>
+        <div class="model-fields" id="model-fields"></div>
+      </section>
+
+      <section class="group">
+        <h2>Write it in</h2>
+        <div class="segmented" id="write-in" role="radiogroup" aria-label="Write it in"></div>
+      </section>
+
+      <section class="group">
+        <h2>Read aloud in</h2>
+        <div class="segmented" id="read-in" role="radiogroup" aria-label="Read aloud in"></div>
+        <p class="row-detail">
+          Plotweaver translates the selected text into this language first when it is written in another one, then reads
+          it in a native voice.
+        </p>
+      </section>
+
+      <section class="group">
+        <h2>Dictionary</h2>
+        <p class="row-detail">Names and words Talk Am should spell your way, one on each line.</p>
+        <textarea id="words" rows="4" placeholder="Adaeze&#10;Ikeja&#10;Paystack"></textarea>
+      </section>
+
+      <section class="group">
+        <h2>Snippets</h2>
+        <p class="row-detail">Say the trigger on its own and Talk Am types the text.</p>
+        <ul class="snippets" id="snippets"></ul>
+        <form class="snippet-form" id="snippet-form">
+          <input name="trigger" placeholder="When I say" required />
+          <textarea name="text" rows="2" placeholder="Type this" required></textarea>
+          <button class="button" type="submit">Add snippet</button>
+        </form>
+      </section>
+
+      <footer class="about">
+        Open source on <a href="https://github.com/sholajegede/talk-am" target="_blank" rel="noreferrer">GitHub</a>.
+        Speech and translation by <a href="https://plotweaver.app" target="_blank" rel="noreferrer">Plotweaver</a>.
+      </footer>
+    </main>
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
