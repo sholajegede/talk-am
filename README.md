@@ -6,7 +6,7 @@ Voice typing for Mac and Windows that understands the way Nigerians actually tal
 
 Most dictation tools pick one language for each recording, so a sentence that switches from Pidgin to English to Yorùbá loses words or comes out wrong. Talk Am sends your voice to [Plotweaver](https://plotweaver.app), whose speech recognition is built for English, Nigerian Pidgin, Yorùbá, Hausa and Igbo and reports every language it heard. A language model of your choice then writes the message you meant: no "ehm", no false starts, and when you correct yourself ("Tuesday, no, Wednesday") only the correction stays.
 
-It is free and open source. You bring your own keys, so there is no account, no subscription and no Talk Am server between you and the providers.
+Try it at [talk-am.sholajegede.com](https://talk-am.sholajegede.com). It is free and open source. You bring your own keys, so there is no account, no subscription and no Talk Am server between you and the providers.
 
 ## What it does
 
@@ -90,6 +90,12 @@ npm run dev
 ```
 
 Add a Plotweaver key and an Anthropic key to `.env.local`. The demo allows 8 tries an hour per visitor and 400 a day in total; change that with `DEMO_PER_HOUR` and `DEMO_PER_DAY`. On Vercel, add an Upstash Redis database so the counts are shared across instances, and set the project's root directory to `web`.
+
+### Analytics
+
+The site counts visits and downloads anonymously in [Convex](https://convex.dev): no names, no IP addresses, and browsers that send Do Not Track or Global Privacy Control are not counted. Downloads go through `/download/mac` and `/download/windows`, which record the platform, country, city and computer, then send the person to the file on GitHub. The numbers are on a private page at `/admin`, behind `ADMIN_PASSWORD`. Add `?ref=name` to a link you share, and visits and downloads from it show up under that name.
+
+Run `npx convex dev` in `web` to create the Convex project, then set `INGEST_SECRET` and `ANALYTICS_ADMIN_KEY` in both Convex and Vercel, `ADMIN_PASSWORD` and `CONVEX_DEPLOY_KEY` in Vercel. Without them the site runs and counts nothing.
 
 ## Tests
 
