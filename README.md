@@ -38,9 +38,24 @@ Keys go into the system keychain and are only read by the app's Rust side when i
 
 Download [`Talk-Am-mac.dmg`](https://github.com/sholajegede/talk-am/releases/latest/download/Talk-Am-mac.dmg), which runs on Apple silicon and Intel Macs with macOS 11 or later, or [`Talk-Am-windows-setup.exe`](https://github.com/sholajegede/talk-am/releases/latest/download/Talk-Am-windows-setup.exe) for 64-bit Windows 10 and 11.
 
-The app is not signed by Apple yet, so macOS stops it the first time you open it. Open **System Settings**, go to **Privacy & Security**, and click **Open Anyway** next to Talk Am. You only do this once.
+### Opening it the first time
 
-On Windows, if you see "Windows protected your PC", click **More info**, then **Run anyway**.
+Apple and Microsoft check whether an app is signed by its developer, and Talk Am isn't signed yet. So the first time you open it, your computer says it can't check who made it and asks you to confirm. The warning doesn't mean it found anything wrong, and you only confirm once.
+
+On a Mac:
+
+1. Open Talk Am. When macOS says it can't verify Talk Am, click **Done**.
+2. Open **System Settings** and go to **Privacy & Security**.
+3. Scroll down to **Security** and click **Open Anyway** next to Talk Am.
+4. Enter your Mac password when asked, and Talk Am opens.
+
+On Windows:
+
+1. Run the Talk Am installer you downloaded.
+2. When you see **Windows protected your PC**, click **More info**.
+3. Click **Run anyway** and finish the install.
+
+If you'd rather not confirm a download, you can read the code here and build the app yourself, as described in [Build it yourself](#build-it-yourself).
 
 On a Mac, Talk Am asks for two permissions: the **microphone**, and **Accessibility**, which lets it type into other apps, read the text you select for command mode and notice when you hold Fn. If pressing Fn opens the emoji picker, set **Press 🌐 key to** to **Do Nothing** in Keyboard settings; Talk Am shows a link to it.
 

@@ -81,6 +81,10 @@ const FAQ = [
     q: 'Does it work on my computer?',
     a: 'Yes, on any Mac with macOS 11 or later, Apple silicon or Intel, and on 64-bit Windows 10 and 11.',
   },
+  {
+    q: 'Why does my computer stop it the first time?',
+    a: 'Talk Am isn\'t signed by Apple or Microsoft yet, so your computer can\'t check who made it and asks you to confirm. On a Mac, open System Settings, go to Privacy & Security and click Open Anyway next to Talk Am. On Windows, click More info, then Run anyway. You only do this once.',
+  },
 ];
 
 function Wave() {
@@ -148,7 +152,10 @@ export default function Page() {
             </a>
           )}
         </div>
-        <p className="hero-note">Free and open source. No account. You bring your own keys.</p>
+        <p className="hero-note">
+          Free and open source. No account. You bring your own keys.{' '}
+          <a href="#first-open">Your computer will ask you to confirm the first time you open it. Here&apos;s how.</a>
+        </p>
       </section>
 
       <section className="stage" aria-label="See and try Talk Am" data-section="demo">
@@ -246,11 +253,55 @@ export default function Page() {
             </div>
           )}
         </div>
-        <p className="first-open">
-          Talk Am isn&apos;t signed by Apple yet, so the first time you open it, macOS stops it. Open System Settings,
-          go to Privacy &amp; Security, and click Open Anyway next to Talk Am. You only do this once. On Windows, if you see
-          &ldquo;Windows protected your PC&rdquo;, click More info, then Run anyway.
-        </p>
+        <div className="first-open" id="first-open">
+          <h3>Opening it the first time</h3>
+          <p className="first-open-why">
+            Apple and Microsoft check whether an app is signed by its developer, and Talk Am isn&apos;t signed yet. So
+            the first time you open it, your computer says it can&apos;t check who made it and asks you to confirm. The
+            warning doesn&apos;t mean it found anything wrong. You confirm once, and after that Talk Am opens like any
+            other app.
+          </p>
+          <div className="first-open-grid">
+            <div className="first-open-card">
+              <h4>On a Mac</h4>
+              <ol>
+                <li>
+                  Open Talk Am. When macOS says it can&apos;t verify Talk Am, click <b className="ui">Done</b>.
+                </li>
+                <li>
+                  Open <b className="ui">System Settings</b> and go to <b className="ui">Privacy &amp; Security</b>.
+                </li>
+                <li>
+                  Scroll down to <b className="ui">Security</b> and click <b className="ui">Open Anyway</b> next to Talk
+                  Am.
+                </li>
+                <li>Enter your Mac password when asked, and Talk Am opens.</li>
+              </ol>
+            </div>
+            <div className="first-open-card">
+              <h4>On Windows</h4>
+              <ol>
+                <li>Run the Talk Am installer you downloaded.</li>
+                <li>
+                  When you see <b className="ui">Windows protected your PC</b>, click <b className="ui">More info</b>.
+                </li>
+                <li>
+                  Click <b className="ui">Run anyway</b> and finish the install.
+                </li>
+              </ol>
+            </div>
+          </div>
+          <ul className="first-open-trust">
+            <li>
+              The code is <a href={GITHUB}>open on GitHub</a>, so you can read every line or build the app yourself.
+            </li>
+            <li>Your keys stay on your computer, in your Mac&apos;s Keychain or Windows Credential Manager.</li>
+            <li>
+              Your voice goes straight to Plotweaver and the text to the model provider you chose. Talk Am has no server
+              in between.
+            </li>
+          </ul>
+        </div>
       </section>
 
       <section className="block faq" id="faq">
