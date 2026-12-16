@@ -7,7 +7,7 @@ import { campaign, flush, track, trackingAllowed } from '@/lib/client/analytics'
 const SECTION_MIN_MS = 2500;
 
 function labelFor(el: HTMLElement) {
-  const text = el.getAttribute('data-track') || el.getAttribute('aria-label') || el.textContent || '';
+  const text = el.getAttribute('data-track') || el.getAttribute('aria-label') || el.innerText || el.textContent || '';
   return text.replace(/\s+/g, ' ').trim().slice(0, 80) || el.tagName.toLowerCase();
 }
 

@@ -234,13 +234,13 @@ export default function Page() {
       <section className="block" id="download">
         <h2>Get Talk Am.</h2>
         <div className="download-grid">
-          <a className="platform" href={MAC_DMG}>
+          <a className="platform" href={MAC_DMG} data-track="Download for macOS">
             <span className="platform-name">macOS</span>
             <span className="platform-detail">Apple silicon and Intel, macOS 11 or later</span>
             <span className="platform-get">Download .dmg</span>
           </a>
           {WINDOWS_READY ? (
-            <a className="platform" href={WINDOWS_EXE}>
+            <a className="platform" href={WINDOWS_EXE} data-track="Download for Windows">
               <span className="platform-name">Windows</span>
               <span className="platform-detail">Windows 10 and 11, 64-bit</span>
               <span className="platform-get">Download installer</span>

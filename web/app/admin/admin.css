@@ -166,6 +166,7 @@
 
 .ad-bars {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   margin: 0;
   padding: 0;
@@ -194,12 +195,15 @@
 }
 
 .ad-bar-label {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .ad-bar-value {
+  flex: none;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }

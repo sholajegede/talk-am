@@ -125,6 +125,18 @@ function Panel({ title, note, children, wide }: { title: string; note?: string; 
   );
 }
 
+/** Older click labels ran a card's lines together ("macOSApple silicon…Download .dmg"). Name them, then merge repeats. */
+function cleanClicks(rows: Count[]): Count[] {
+  const name = (key: string) => {
+    if (/^macOS/.test(key) && /Download/.test(key)) return 'Download for macOS';
+    if (/^Windows/.test(key) && /Download/.test(key)) return 'Download for Windows';
+    return key;
+  };
+  const merged = new Map<string, number>();
+  for (const r of rows) merged.set(name(r.key), (merged.get(name(r.key)) ?? 0) + r.count);
+  return [...merged].map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count);
+}
+
 function Bars({ rows, label = (k: string) => k, empty = 'Nothing yet.' }: { rows: Count[]; label?: (key: string) => ReactNode; empty?: string }) {
   if (rows.length === 0) return <p className="ad-empty">{empty}</p>;
   const max = Math.max(...rows.map((r) => r.count), 1);
@@ -412,7 +424,7 @@ export function Dashboard() {
               <Bars rows={o.demo} empty="Nobody has tried the demo yet." />
             </Panel>
             <Panel title="What they clicked">
-              <Bars rows={o.clicks} />
+              <Bars rows={cleanClicks(o.clicks)} />
             </Panel>
           </div>
 
