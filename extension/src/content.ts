@@ -12,6 +12,26 @@ let pill: Pill | null = null;
 let spot: Spot | null = null;
 let holding: { mode: Mode; at: number; handsFree: boolean; timer: number } | null = null;
 let reading = false;
+/** Text selected on a part of the page you can't type in, kept for a command to swap on screen. */
+let pageRange: Range | null = null;
+
+function pageSelection(): Range | null {
+  const selection = window.getSelection();
+  if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return null;
+  return selection.getRangeAt(0).cloneRange();
+}
+
+/** Swaps the selected words on this screen only. The website is not changed, and a reload brings it back. */
+function swapOnScreen(range: Range, text: string) {
+  const node = document.createTextNode(text);
+  range.deleteContents();
+  range.insertNode(node);
+  const selection = window.getSelection();
+  const shown = document.createRange();
+  shown.selectNodeContents(node);
+  selection?.removeAllRanges();
+  selection?.addRange(shown);
+}
 
 const view = () => (pill ??= new Pill());
 
@@ -27,6 +47,7 @@ function send(message: PageMessage) {
 
 function start(mode: Mode) {
   spot = remember();
+  pageRange = mode === 'command' && !spot ? pageSelection() : null;
   const timer = window.setTimeout(stop, MAX_SECONDS * 1000);
   holding = { mode, at: performance.now(), handsFree: false, timer };
   send({
@@ -120,7 +141,15 @@ chrome.runtime.onMessage.addListener((message: WorkerMessage) => {
     }
     case 'write': {
       const target = spot;
+      const range = pageRange;
       spot = null;
+      pageRange = null;
+      if (!target && range) {
+        swapOnScreen(range, message.text);
+        void navigator.clipboard.writeText(message.text).catch(() => undefined);
+        view().show({ state: 'note', message: 'Changed on your screen only, and copied. Reload the page to undo.' });
+        return;
+      }
       void writeAt(target, message.text).then((result) => {
         if (result === 'written') return view().show({ state: 'idle' });
         view().show(
