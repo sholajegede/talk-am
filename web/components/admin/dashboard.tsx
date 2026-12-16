@@ -13,6 +13,7 @@ interface Data {
       sessions: number;
       downloads: number;
       demoUses: number;
+      demoWorked: number;
       avgDurationMs: number;
       bounceRate: number;
       returningRate: number;
@@ -49,6 +50,24 @@ interface Data {
     journey: { type: string; label: string; at: number }[];
   }[];
   downloads: { id: string; at: number; platform: string; country: string | null; city: string | null; os: string | null; source: string }[];
+  demos: {
+    id: string;
+    at: number;
+    visitor: string | null;
+    writeIn: string;
+    outcome: string;
+    languages: string[];
+    heard: string | null;
+    text: string | null;
+    seconds: number | null;
+    tookMs: number | null;
+    error: string | null;
+    country: string | null;
+    city: string | null;
+    device: string | null;
+    browser: string | null;
+    os: string | null;
+  }[];
   github: { mac: number; windows: number; chrome: number } | null;
 }
 
@@ -68,6 +87,23 @@ const SECTION_NAMES: Record<string, string> = {
   keys: 'Your keys',
   download: 'Download',
   faq: 'Questions',
+};
+
+const WRITE_IN_NAMES: Record<string, string> = {
+  spoken: 'As spoken',
+  en: 'English',
+  pcm: 'Pidgin',
+  yo: 'Yorùbá',
+  ha: 'Hausa',
+  ig: 'Igbo',
+};
+
+const OUTCOMES: Record<string, string> = {
+  written: 'Worked',
+  'nothing-heard': 'Nothing heard',
+  'too-long': 'Too long',
+  limited: 'Hit the limit',
+  failed: 'Failed',
 };
 
 const PLATFORM_NAMES: Record<string, string> = { mac: 'Mac', windows: 'Windows', chrome: 'Chrome extension' };
@@ -319,7 +355,7 @@ export function Dashboard() {
           <div className="ad-stats">
             <Stat label="Visitors" value={number.format(o.totals.visitors)} note={`${pct(o.totals.returningRate)} came back`} />
             <Stat label="Downloads" value={number.format(o.totals.downloads)} note={`${pct(o.totals.downloadRate)} of visitors`} />
-            <Stat label="Demo uses" value={number.format(o.totals.demoUses)} />
+            <Stat label="Demo tries" value={number.format(o.totals.demoUses)} note={`${number.format(o.totals.demoWorked)} worked`} />
             <Stat label="Page views" value={number.format(o.totals.pageviews)} />
             <Stat label="Time on site" value={duration(o.totals.avgDurationMs)} note="average visit" />
             <Stat label="Left after one look" value={pct(o.totals.bounceRate)} note="one page, no clicks" />
@@ -397,6 +433,65 @@ export function Dashboard() {
             )}
           </Panel>
 
+          <Panel title="Demo tries" note="What people said, what Talk Am wrote, and how it went" wide>
+            {data.demos.length === 0 ? (
+              <p className="ad-empty">Nobody has tried the demo yet.</p>
+            ) : (
+              <div className="ad-demos">
+                {data.demos.map((d) => (
+                  <article key={d.id} className={d.outcome === 'written' ? 'ad-demo' : 'ad-demo miss'}>
+                    <header>
+                      <span className="ad-demo-result">{OUTCOMES[d.outcome] ?? d.outcome}</span>
+                      <span>{ago(d.at)}</span>
+                      <span>
+                        {flag(d.country)} {[d.city, country(d.country)].filter(Boolean).join(', ')}
+                      </span>
+                      <span>{[d.device, d.os, d.browser].filter(Boolean).join(' · ')}</span>
+                      {d.visitor && <span>{d.visitor}</span>}
+                    </header>
+                    <dl>
+                      <div>
+                        <dt>Write it in</dt>
+                        <dd>{WRITE_IN_NAMES[d.writeIn] ?? d.writeIn}</dd>
+                      </div>
+                      {d.languages.length > 0 && (
+                        <div>
+                          <dt>Heard</dt>
+                          <dd>{d.languages.join(' + ')}</dd>
+                        </div>
+                      )}
+                      {d.seconds != null && (
+                        <div>
+                          <dt>Length</dt>
+                          <dd>{Math.round(d.seconds)}s</dd>
+                        </div>
+                      )}
+                      {d.tookMs != null && (
+                        <div>
+                          <dt>Answer took</dt>
+                          <dd>{duration(d.tookMs)}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    {d.heard && (
+                      <p className="ad-demo-text">
+                        <b>What they said</b>
+                        {d.heard}
+                      </p>
+                    )}
+                    {d.text && (
+                      <p className="ad-demo-text">
+                        <b>What Talk Am wrote</b>
+                        {d.text}
+                      </p>
+                    )}
+                    {d.error && <p className="ad-demo-text error">{d.error}</p>}
+                  </article>
+                ))}
+              </div>
+            )}
+          </Panel>
+
           <h2 className="ad-section">Visitors</h2>
           <div className="ad-grid">
             <Panel title="Where they came from">
@@ -420,7 +515,7 @@ export function Dashboard() {
             <Panel title="Browsers">
               <Bars rows={o.browsers} />
             </Panel>
-            <Panel title="Demo uses by language heard">
+            <Panel title="Demo languages heard" note="Tries that worked">
               <Bars rows={o.demo} empty="Nobody has tried the demo yet." />
             </Panel>
             <Panel title="What they clicked">

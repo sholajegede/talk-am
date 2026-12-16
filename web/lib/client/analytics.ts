@@ -93,6 +93,12 @@ export function flush(useBeacon = false) {
   );
 }
 
+/** The visitor and visit, so the server can link a demo try to the visit it came from. */
+export function trackingIds(): { visitorId: string; sessionId: string } | null {
+  if (typeof window === 'undefined' || !trackingAllowed()) return null;
+  return { visitorId: visitorId(), sessionId: sessionId() };
+}
+
 export function track(event: Omit<TrackEvent, 'at' | 'path'> & { path?: string }) {
   if (typeof window === 'undefined' || !trackingAllowed()) return;
   queue.push({ ...event, path: event.path ?? location.pathname, at: Date.now() });

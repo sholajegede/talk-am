@@ -1330,6 +1330,13 @@ p {
   text-align: center;
 }
 
+.demo-privacy {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--grey);
+  text-align: center;
+}
+
 .under.error {
   color: #c2361a;
   font-weight: 600;

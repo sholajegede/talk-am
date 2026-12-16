@@ -146,6 +146,38 @@ export const recordDownload = mutation({
   },
 });
 
+export const recordDemo = mutation({
+  args: {
+    secret: v.string(),
+    visitorId: v.optional(v.string()),
+    sessionId: v.optional(v.string()),
+    writeIn: v.string(),
+    outcome: v.string(),
+    languages: v.optional(v.array(v.string())),
+    heard: v.optional(v.string()),
+    text: v.optional(v.string()),
+    seconds: v.optional(v.number()),
+    tookMs: v.optional(v.number()),
+    error: v.optional(v.string()),
+    ...placeValidator,
+  },
+  handler: async (ctx, { secret, ...use }) => {
+    assertSecret(secret);
+    await ctx.db.insert('demoUses', {
+      ...use,
+      visitorId: clip(use.visitorId, 64),
+      sessionId: clip(use.sessionId, 64),
+      writeIn: use.writeIn.slice(0, 10),
+      outcome: use.outcome.slice(0, 20),
+      languages: use.languages?.slice(0, 6).map((l) => l.slice(0, 10)),
+      heard: clip(use.heard, 2000),
+      text: clip(use.text, 2000),
+      error: clip(use.error, 200),
+      at: Date.now(),
+    });
+  },
+});
+
 type Count = { key: string; count: number };
 
 function top(map: Map<string, number>, limit = 10): Count[] {
@@ -168,6 +200,9 @@ function referrerHost(ref: string | undefined) {
     return ref.slice(0, 60);
   }
 }
+
+const LANGUAGE_NAMES: Record<string, string> = { en: 'English', pcm: 'Pidgin', yo: 'Yorùbá', ha: 'Hausa', ig: 'Igbo' };
+const languageName = (code: string) => LANGUAGE_NAMES[code] ?? code;
 
 const place = (city: string | undefined, country: string | undefined) =>
   city ? `${city}${country ? `, ${country}` : ''}` : undefined;
@@ -192,6 +227,11 @@ export const overview = query({
       .take(20_000);
     const downloads = await ctx.db
       .query('downloads')
+      .withIndex('by_at', (q) => q.gte('at', since))
+      .take(20_000);
+
+    const demoRows = await ctx.db
+      .query('demoUses')
       .withIndex('by_at', (q) => q.gte('at', since))
       .take(20_000);
 
@@ -243,8 +283,6 @@ export const overview = query({
         s.reads += 1;
         s.dwell += e.value ?? 0;
         sections.set(e.label, s);
-      } else if (e.type === 'demo') {
-        bump(demo, e.label);
       }
     }
 
@@ -271,6 +309,13 @@ export const overview = query({
       duration += Math.max(0, s.lastAt - s.startedAt);
     }
 
+    let demoWorked = 0;
+    for (const d of demoRows) {
+      if (d.outcome !== 'written') continue;
+      demoWorked += 1;
+      bump(demo, (d.languages ?? []).map(languageName).join(' + ') || 'Not reported');
+    }
+
     const byPlatform = new Map<string, number>();
     const downloadCountries = new Map<string, number>();
     const downloadCities = new Map<string, number>();
@@ -292,7 +337,8 @@ export const overview = query({
         visitors: visitors.size,
         sessions: sessions.length,
         downloads: downloads.length,
-        demoUses: [...demo.values()].reduce((a, b) => a + b, 0),
+        demoUses: demoRows.length,
+        demoWorked,
         avgDurationMs: sessions.length ? Math.round(duration / sessions.length) : 0,
         bounceRate: sessions.length ? bounces / sessions.length : 0,
         returningRate: sessions.length ? returning / sessions.length : 0,
@@ -417,6 +463,32 @@ export const recentDownloads = query({
       os: d.os ?? null,
       device: d.device ?? null,
       source: d.utmSource ?? referrerHost(d.referrer),
+    }));
+  },
+});
+
+export const recentDemos = query({
+  args: { adminKey: v.string() },
+  handler: async (ctx, { adminKey }) => {
+    assertAdmin(adminKey);
+    const rows = await ctx.db.query('demoUses').withIndex('by_at').order('desc').take(50);
+    return rows.map((d) => ({
+      id: d._id,
+      at: d.at,
+      visitor: d.visitorId ? anonymousName(d.visitorId) : null,
+      writeIn: d.writeIn,
+      outcome: d.outcome,
+      languages: (d.languages ?? []).map(languageName),
+      heard: d.heard ?? null,
+      text: d.text ?? null,
+      seconds: d.seconds ?? null,
+      tookMs: d.tookMs ?? null,
+      error: d.error ?? null,
+      country: d.country ?? null,
+      city: d.city ?? null,
+      device: d.device ?? null,
+      browser: d.browser ?? null,
+      os: d.os ?? null,
     }));
   },
 });

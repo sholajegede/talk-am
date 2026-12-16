@@ -180,6 +180,8 @@ export function Demo() {
             : 'Mix your languages the way you would with a friend.')}
       </p>
 
+      <p className="demo-privacy">Your recording isn&apos;t kept. The text of demo tries is, to improve Talk Am.</p>
+
       {status === 'writing' && (
         <div className="msg pending" aria-label="Writing">
           <span className="line" />

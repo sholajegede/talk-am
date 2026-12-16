@@ -415,3 +415,80 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.ad-demos {
+  display: grid;
+  gap: 10px;
+  max-height: 640px;
+  overflow-y: auto;
+}
+
+.ad-demo {
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 10px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.ad-demo header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  font-size: 13px;
+  color: var(--grey);
+}
+
+.ad-demo-result {
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--lime);
+  border-radius: 6px;
+  padding: 1px 7px;
+}
+
+.ad-demo.miss .ad-demo-result {
+  color: #fff;
+  background: #c2361a;
+}
+
+.ad-demo dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.ad-demo dl div {
+  display: flex;
+  gap: 6px;
+}
+
+.ad-demo dt {
+  color: var(--grey);
+}
+
+.ad-demo dd {
+  margin: 0;
+}
+
+.ad-demo-text {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ad-demo-text b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--grey);
+  margin-bottom: 2px;
+}
+
+.ad-demo-text.error {
+  color: #c2361a;
+}

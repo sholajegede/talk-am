@@ -112,7 +112,7 @@ Add a Plotweaver key and an Anthropic key to `.env.local`. The demo allows 8 tri
 
 ### Analytics
 
-The site counts visits and downloads anonymously in [Convex](https://convex.dev): no names, no IP addresses, and browsers that send Do Not Track or Global Privacy Control are not counted. Downloads go through `/download/mac` and `/download/windows`, which record the platform, country, city and computer, then send the person to the file on GitHub. The numbers are on a private page at `/admin`, behind `ADMIN_PASSWORD`. Add `?ref=name` to a link you share, and visits and downloads from it show up under that name.
+The site counts visits and downloads anonymously in [Convex](https://convex.dev): no names, no IP addresses, and browsers that send Do Not Track or Global Privacy Control are not counted. Downloads go through `/download/mac` and `/download/windows`, which record the platform, country, city and computer, then send the person to the file on GitHub. Every try of the free demo is logged by the server with the text heard, the text written, the languages, the place and whether it worked, and the page tells visitors this under the demo; the recording itself is not kept. The numbers are on a private page at `/admin`, behind `ADMIN_PASSWORD`. Add `?ref=name` to a link you share, and visits and downloads from it show up under that name.
 
 Run `npx convex dev` in `web` to create the Convex project, then set `INGEST_SECRET` and `ANALYTICS_ADMIN_KEY` in both Convex and Vercel, `ADMIN_PASSWORD` and `CONVEX_DEPLOY_KEY` in Vercel. Without them the site runs and counts nothing.
 

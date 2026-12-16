@@ -42,12 +42,13 @@ export async function GET(request: Request): Promise<Response> {
   if (!client || !key) return Response.json({ error: 'Analytics are not connected. Set the Convex and admin keys.' }, { status: 503 });
 
   const days = Math.min(Math.max(Number(new URL(request.url).searchParams.get('days')) || 30, 1), 365);
-  const [overview, live, sessions, downloads, github] = await Promise.all([
+  const [overview, live, sessions, downloads, demos, github] = await Promise.all([
     client.query(api.analytics.overview, { adminKey: key, days }),
     client.query(api.analytics.live, { adminKey: key }),
     client.query(api.analytics.recentSessions, { adminKey: key, limit: 25 }),
     client.query(api.analytics.recentDownloads, { adminKey: key }),
+    client.query(api.analytics.recentDemos, { adminKey: key }),
     githubDownloads(),
   ]);
-  return Response.json({ overview, live, sessions, downloads, github });
+  return Response.json({ overview, live, sessions, downloads, demos, github });
 }

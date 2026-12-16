@@ -63,4 +63,21 @@ export default defineSchema({
     utmSource: v.optional(v.string()),
     ...place,
   }).index('by_at', ['at']),
+
+  /** Every try of the free demo, recorded by the server, with what was said and what came back. */
+  demoUses: defineTable({
+    at: v.number(),
+    visitorId: v.optional(v.string()),
+    sessionId: v.optional(v.string()),
+    writeIn: v.string(),
+    /** written, nothing-heard, too-long, limited or failed. */
+    outcome: v.string(),
+    languages: v.optional(v.array(v.string())),
+    heard: v.optional(v.string()),
+    text: v.optional(v.string()),
+    seconds: v.optional(v.number()),
+    tookMs: v.optional(v.number()),
+    error: v.optional(v.string()),
+    ...place,
+  }).index('by_at', ['at']),
 });
