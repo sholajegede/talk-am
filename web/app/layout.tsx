@@ -7,25 +7,42 @@ import '@fontsource/outfit/500.css';
 import '@fontsource/outfit/600.css';
 import './globals.css';
 import { Tracker } from '@/components/tracker';
-
-const DESCRIPTION =
-  'Speak in your language and get it written properly. Free voice typing for messages, journals, stories and lesson notes in English, Pidgin, Yorùbá, Hausa and Igbo, even mixed in one sentence.';
+import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://talk-am.sholajegede.com'),
-  title: 'Talk Am: voice typing that understands Pidgin, Yorùbá, Hausa and Igbo',
-  description: DESCRIPTION,
+  metadataBase: new URL(SITE.url),
+  title: SITE.title,
+  description: SITE.description,
+  applicationName: SITE.name,
+  authors: [{ name: SITE.author.name, url: SITE.author.url }],
+  creator: SITE.author.name,
+  category: 'productivity',
+  keywords: [
+    'voice typing Nigeria',
+    'Pidgin speech to text',
+    'Yoruba voice typing',
+    'Hausa voice typing',
+    'Igbo voice typing',
+    'dictation app Mac',
+    'dictation app Windows',
+    'speech to text Nigerian languages',
+  ],
+  alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
-    siteName: 'Talk Am',
+    url: '/',
+    siteName: SITE.name,
+    locale: 'en_NG',
     title: 'Talk Am: talk the way you talk',
-    description: DESCRIPTION,
+    description: SITE.description,
   },
   twitter: {
     card: 'summary_large_image',
+    creator: '@wani_shola',
     title: 'Talk Am: talk the way you talk',
-    description: DESCRIPTION,
+    description: SITE.description,
   },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {

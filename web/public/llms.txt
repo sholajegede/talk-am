@@ -1,0 +1,27 @@
+# Talk Am
+
+> Talk Am is free, open-source voice typing for Mac, Windows and Chrome that understands the way Nigerians talk. You hold one key in any app, speak in English, Nigerian Pidgin, Yorùbá, Hausa or Igbo, even mixed in one sentence, let go, and clean text appears where your cursor is. Speech recognition and translation are by Plotweaver; a language model of your choice tidies the text. You bring your own keys, so there is no account, no subscription and no Talk Am server in between.
+
+Built by Shola Jegede (https://sholajegede.com) on Plotweaver (https://plotweaver.app), the voice AI platform for African languages.
+
+## Get it
+
+- [Website and live demo](https://talk-am.sholajegede.com): try voice typing in the browser, no install
+- [Download for Mac](https://github.com/sholajegede/talk-am/releases/latest/download/Talk-Am-mac.dmg): macOS 11 or later, Apple silicon and Intel
+- [Download for Windows](https://github.com/sholajegede/talk-am/releases/latest/download/Talk-Am-windows-setup.exe): 64-bit Windows 10 and 11
+- [Chrome extension](https://github.com/sholajegede/talk-am/tree/main/extension): for work laptops, Chromebooks and Linux
+- [Full description for AI assistants](https://talk-am.sholajegede.com/llms-full.txt)
+
+## Key facts
+
+- Hold Fn on a Mac or the right Ctrl on Windows to talk; tap once for hands-free. Option + Space (Ctrl + Shift + Space on Windows) also works.
+- Handles code-switching: a sentence that moves between Pidgin, English and Yorùbá comes out whole.
+- Writes the result as you spoke it, or fully in English, Pidgin, Yorùbá, Hausa or Igbo.
+- Command mode edits selected text by voice ("make am formal", "translate to Hausa"). Read aloud speaks selected text in a native voice.
+- Free and MIT licensed. Needs a Plotweaver API key; a model key (Anthropic, OpenAI, OpenRouter, Gemini, Groq or Ollama) is optional.
+- Keys stay in the macOS Keychain or Windows Credential Manager. History stays on your computer.
+
+## Source
+
+- [Code on GitHub](https://github.com/sholajegede/talk-am)
+- [Plotweaver](https://plotweaver.app)

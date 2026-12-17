@@ -3,6 +3,8 @@ import { Audiences } from '@/components/landing/audiences';
 import { Playback } from '@/components/landing/playback';
 import { Steps } from '@/components/landing/steps';
 import { Tour } from '@/components/landing/tour';
+import { JsonLd } from '@/components/json-ld';
+import { SITE } from '@/lib/site';
 
 const GITHUB = 'https://github.com/sholajegede/talk-am';
 const MAC_DMG = '/download/mac';
@@ -97,9 +99,35 @@ function Wave() {
   );
 }
 
+const STRUCTURED = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: SITE.name,
+    url: SITE.url,
+    description: SITE.description,
+    applicationCategory: 'ProductivityApplication',
+    operatingSystem: 'macOS 11 or later, Windows 10 and 11 (64-bit), Chrome extension',
+    downloadUrl: [`${SITE.url}${MAC_DMG}`, `${SITE.url}${WINDOWS_EXE}`],
+    inLanguage: ['en', 'pcm', 'yo', 'ha', 'ig'],
+    isAccessibleForFree: true,
+    license: 'https://opensource.org/licenses/MIT',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    featureList: FEATURES.map((f) => `${f.title}: ${f.body}`),
+    author: { '@type': 'Person', ...SITE.author },
+    codeRepository: GITHUB,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQ.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+];
+
 export default function Page() {
   return (
     <div className="site">
+      <JsonLd data={STRUCTURED} />
       <header className="nav">
         <a href="#" className="wordmark" aria-label="Talk Am home">
           Talk <span className="am">Am</span>
